@@ -160,3 +160,114 @@ function switchMode(mode) {
     updatePrimaryButton();
     updateModeButtons();
 }
+
+// ---------- Stopwatch (hitung maju, per tugas) ----------
+// Berbeda dengan Pomodoro: tidak ada batas waktu, dan waktunya disimpan
+// ke tugas kapan pun kamu menekan Stop. Dihitung dari jam (timestamp), bukan
+// dari jumlah tick, jadi tetap akurat walau tab browser sedang di background.
+
+// taskId !== null artinya ada sesi stopwatch (berjalan ATAU dijeda).
+// Waktu yang sudah terkumpul disimpan di accumulatedMs; selama berjalan,
+// ditambah (sekarang - startedAt). Saat dijeda, startedAt = null.
+const stopwatchState = {
+    taskId: null,        // tugas yang sedang dihitung (null = tidak ada sesi)
+    accumulatedMs: 0,    // waktu yang sudah terkumpul sebelum jeda terakhir
+    startedAt: null,     // Date.now() saat mulai/dilanjutkan (null = sedang dijeda)
+};
+
+let stopwatchIntervalId = null;
+
+function isStopwatchRunning() {
+    return stopwatchState.startedAt !== null;
+}
+
+function getStopwatchElapsed() {
+    let totalMs = stopwatchState.accumulatedMs;
+    if (isStopwatchRunning()) {
+        totalMs += Date.now() - stopwatchState.startedAt;
+    }
+    return Math.floor(totalMs / 1000);
+}
+
+// Interval hanya untuk menyegarkan tampilan; nilainya selalu dihitung dari jam
+function startStopwatchTicking() {
+    clearInterval(stopwatchIntervalId);
+    stopwatchIntervalId = setInterval(function () {
+        renderTimer();
+        updatePrimaryButton();
+    }, 1000);
+}
+
+function startStopwatch(taskId) {
+    stopwatchState.taskId = taskId;
+    stopwatchState.accumulatedMs = 0;
+    stopwatchState.startedAt = Date.now();
+    startStopwatchTicking();
+}
+
+function pauseStopwatch() {
+    if (!isStopwatchRunning()) return;
+
+    stopwatchState.accumulatedMs += Date.now() - stopwatchState.startedAt;
+    stopwatchState.startedAt = null;
+    clearInterval(stopwatchIntervalId);
+    stopwatchIntervalId = null;
+}
+
+function resumeStopwatch() {
+    if (stopwatchState.taskId === null || isStopwatchRunning()) return;
+
+    stopwatchState.startedAt = Date.now();
+    startStopwatchTicking();
+}
+
+// Mengembalikan { taskId, seconds }. Yang menyimpan waktunya adalah Controller.
+function stopStopwatch() {
+    const result = {
+        taskId: stopwatchState.taskId,
+        seconds: getStopwatchElapsed(),
+    };
+
+    clearInterval(stopwatchIntervalId);
+    stopwatchIntervalId = null;
+    stopwatchState.taskId = null;
+    stopwatchState.accumulatedMs = 0;
+    stopwatchState.startedAt = null;
+
+    return result;
+}
+
+// ---------- Statistik sesi ----------
+// Jumlah sesi fokus yang selesai HARI INI (disimpan, ganti hari = mulai dari 0)
+// dan progres siklus menuju Long Break (tidak disimpan, ikut timerState).
+
+const statsState = {
+    sessionsCompletedToday: 0,
+    lastSessionDate: "",
+};
+
+function getSessionsToday() {
+    return statsState.lastSessionDate === getTodayString() ? statsState.sessionsCompletedToday : 0;
+}
+
+function recordFocusSession() {
+    const today = getTodayString();
+
+    if (statsState.lastSessionDate !== today) {
+        statsState.lastSessionDate = today;
+        statsState.sessionsCompletedToday = 0;
+    }
+    statsState.sessionsCompletedToday += 1;
+}
+
+// Berapa titik yang terisi pada siklus saat ini (0 sampai pomodoroInterval)
+function getCycleProgress() {
+    const interval = timerState.pomodoroInterval;
+    const filled = timerState.completedFocusSessions % interval;
+
+    // Sesi terakhir siklus baru selesai: titiknya penuh selama Long Break berjalan
+    if (filled === 0 && timerState.completedFocusSessions > 0 && timerState.mode === "longBreak") {
+        return interval;
+    }
+    return filled;
+}

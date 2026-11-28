@@ -3,7 +3,20 @@ const resetButton = document.querySelectorAll(".control-buttons button")[1];
 const restartButton = document.querySelectorAll(".control-buttons button")[2];
 
 primaryButton.addEventListener("click", () => {
+    if (stopwatchState.taskId !== null) {
+        // Sesi stopwatch: tombol kartu hanya Pause / Resume (Stop ada di tombol tugas)
+        if (isStopwatchRunning()) {
+            pauseStopwatch();
+        } else {
+            resumeStopwatch();
+        }
+        renderTimer();
+        updatePrimaryButton();
+        return;
+    }
+
     if (!timerState.isRunning) {
+        finishStopwatch(); // satu pengukur waktu pada satu saat
         startTimer();
     } else if (timerState.mode === "focus") {
         pauseTimer();
@@ -14,11 +27,25 @@ primaryButton.addEventListener("click", () => {
 });
 
 resetButton.addEventListener("click", () => {
+    if (stopwatchState.taskId !== null) {
+        discardStopwatch(); // sama seperti Pomodoro: reset membuang waktu yang berjalan
+        return;
+    }
+
     resetTimer();
     updatePrimaryButton();
 });
 
 restartButton.addEventListener("click", () => {
+    if (stopwatchState.taskId !== null) {
+        const taskId = stopwatchState.taskId;
+        stopStopwatch();       // buang waktu yang berjalan
+        startStopwatch(taskId); // mulai lagi dari 00:00
+        renderTimer();
+        updatePrimaryButton();
+        return;
+    }
+
     restartTimer();
     updatePrimaryButton();
 });
@@ -59,6 +86,7 @@ function fillSettingsForm(settings) {
 
 // Muat pengaturan tersimpan sebelum timer pertama kali digambar
 applySettingsToState(loadSettings());
+Object.assign(statsState, loadStats());
 timerState.secondsRemaining = timerState.focusDuration * 60;
 fillSettingsForm(getSettingsFromState());
 
@@ -264,6 +292,12 @@ timerCallbacks.onFocusComplete = function (taskId, seconds) {
 
 // Sesi habis sendiri -> bunyi (kalau diaktifkan) + popup
 timerCallbacks.onSessionEnd = function (endedMode) {
+  if (endedMode === "focus") {
+    recordFocusSession();
+    saveStats(statsState);
+    renderSessionTracker();
+  }
+
   if (timerState.soundNotification) {
     playNotificationSound();
   }
@@ -271,6 +305,59 @@ timerCallbacks.onSessionEnd = function (endedMode) {
 };
 
 document.getElementById("close-notification").addEventListener("click", closeNotification);
+
+// ---------- Stopwatch ----------
+
+// Hentikan stopwatch dan simpan waktunya ke tugas (kalau ada yang berjalan)
+function finishStopwatch() {
+  if (stopwatchState.taskId === null) return;
+
+  const result = stopStopwatch();
+  if (result.seconds > 0) {
+    addTimeSpent(result.taskId, result.seconds);
+    saveTodos(todoList);
+  }
+  renderTodo();
+  renderTimer();         // kartu kembali menampilkan timer Pomodoro
+  updatePrimaryButton();
+}
+
+// Hentikan stopwatch TANPA menyimpan waktunya (reset / tugas dihapus)
+function discardStopwatch() {
+  if (stopwatchState.taskId === null) return;
+
+  stopStopwatch();
+  renderTodo();
+  renderTimer();
+  updatePrimaryButton();
+}
+
+function toggleStopwatchOnTask(taskId) {
+  if (stopwatchState.taskId === taskId) {
+    finishStopwatch(); // klik lagi = Stop + simpan
+    return;
+  }
+
+  finishStopwatch(); // stopwatch di tugas lain disimpan dulu, tidak ada yang hilang
+
+  if (timerState.isRunning) {
+    pauseTimer(); // Pomodoro dijeda supaya waktu tidak terhitung dua kali
+    updatePrimaryButton();
+  }
+
+  startStopwatch(taskId);
+  renderTodo();
+  renderTimer();         // kartu langsung berubah jadi hitung maju
+  updatePrimaryButton(); // tombol utama jadi "Stop"
+}
+
+// Tab mau ditutup / di-refresh saat stopwatch jalan: waktunya belum tersimpan
+window.addEventListener("beforeunload", function (event) {
+  if (stopwatchState.taskId !== null) {
+    event.preventDefault();
+    event.returnValue = "";
+  }
+});
 
 function startFocusOnTask(taskId) {
   const isSameTask = timerState.activeTaskId === taskId;
@@ -286,6 +373,7 @@ function startFocusOnTask(taskId) {
     switchMode("focus");
   }
 
+  finishStopwatch(); // satu pengukur waktu pada satu saat
   startTimer();
   updatePrimaryButton();
   renderTimer();
@@ -312,12 +400,16 @@ taskList.addEventListener("click", function (event) {
   if (event.target.closest(".task-checkbox")) {
     toggleTodo(taskId);
     const toggled = todoList.find(function (t) { return t.id === taskId; });
-    if (toggled && toggled.completed) releaseTask(taskId);
+    if (toggled && toggled.completed) {
+      releaseTask(taskId);
+      if (stopwatchState.taskId === taskId) finishStopwatch(); // tugas selesai: waktunya tetap disimpan
+    }
     saveTodos(todoList);
     renderTodo();
   }
 
   if (event.target.closest(".delete-task-btn")) {
+    if (stopwatchState.taskId === taskId) discardStopwatch(); // tugas dihapus: waktunya dibuang
     deleteTodo(taskId);
     releaseTask(taskId);
     saveTodos(todoList);
@@ -326,6 +418,10 @@ taskList.addEventListener("click", function (event) {
 
   if (event.target.closest(".start-focus-btn")) {
     startFocusOnTask(taskId);
+  }
+
+  if (event.target.closest(".stopwatch-btn")) {
+    toggleStopwatchOnTask(taskId);
   }
 
   if (event.target.closest(".edit-task-btn")) {
@@ -388,6 +484,7 @@ const modeButtons = document.querySelectorAll("[data-mode]");
 
 modeButtons.forEach((button) => {
     button.addEventListener("click", () => {
+        finishStopwatch(); // pindah mode = stopwatch berhenti dan tersimpan
         switchMode(button.dataset.mode);
     });
 });

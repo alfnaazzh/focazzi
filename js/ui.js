@@ -5,6 +5,11 @@ function formatTime(totalSeconds) {
 }
 
 function updateDocumentTitle() {
+    if (stopwatchState.taskId !== null) {
+        document.title = `${formatStopwatch(getStopwatchElapsed())} | Stopwatch - Focazzi`;
+        return;
+    }
+
     const time = formatTime(timerState.secondsRemaining);
 
     const modeName = {
@@ -18,10 +23,49 @@ function updateDocumentTitle() {
 
 function renderTimer() {
     const timerDisplayEl = document.querySelector(".timer-display span");
-    timerDisplayEl.textContent = formatTime(timerState.secondsRemaining);
+    const stopwatchOn = stopwatchState.taskId !== null;
+
+    // Stopwatch jalan: kartu menampilkan hitung maju, bukan hitung mundur Pomodoro
+    timerDisplayEl.textContent = stopwatchOn
+        ? formatStopwatch(getStopwatchElapsed())
+        : formatTime(timerState.secondsRemaining);
+
+    // Format jam (1:02:05) lebih panjang, jadi hurufnya dikecilkan lewat CSS
+    document.querySelector(".timer-display").classList.toggle("is-long", timerDisplayEl.textContent.length > 5);
+
+    renderSessionTracker();
 
     updateDocumentTitle();
     updateModeLabel();
+}
+
+// Baris kecil di bawah tombol kontrol: titik progres siklus + total sesi hari ini
+let sessionTrackerKey = "";
+
+function renderSessionTracker() {
+    const trackerEl = document.getElementById("session-tracker");
+    const dotsEl = document.getElementById("session-dots");
+    const countEl = document.getElementById("session-count");
+    if (!trackerEl || !dotsEl || !countEl) return;
+
+    const total = timerState.pomodoroInterval;
+    const filled = getCycleProgress();
+    const today = getSessionsToday();
+
+    // renderTimer dipanggil tiap detik; bangun ulang hanya kalau ada yang berubah
+    const key = [total, filled, today].join("/");
+    if (key === sessionTrackerKey) return;
+    sessionTrackerKey = key;
+
+    dotsEl.innerHTML = "";
+    for (let i = 0; i < total; i++) {
+        const dot = document.createElement("span");
+        dot.className = i < filled ? "session-dot is-filled" : "session-dot";
+        dotsEl.appendChild(dot);
+    }
+
+    countEl.textContent = today + (today === 1 ? " focus session today" : " focus sessions today");
+    trackerEl.setAttribute("aria-label", filled + " of " + total + " sessions in this cycle, " + today + " today");
 }
 
 const primaryIcons = {
@@ -43,7 +87,16 @@ function updatePrimaryButton() {
     const textEl = document.querySelector("#primary-control-text");
 
     let state;
-    if (!timerState.isRunning) {
+    if (stopwatchState.taskId !== null) {
+        // Sesi stopwatch: tombol kartu = Pause / Resume (Stop ada di tombol tugas)
+        if (isStopwatchRunning()) {
+            state = "pause";
+            textEl.textContent = "Pause";
+        } else {
+            state = "start";
+            textEl.textContent = "Resume";
+        }
+    } else if (!timerState.isRunning) {
         state = "start";
         textEl.textContent = "Start";
     } else if (timerState.mode === "focus") {
@@ -61,6 +114,7 @@ function updatePrimaryButton() {
     }
 
     updateTaskButtons();
+    updateModeButtons();
 }
 
 // Label tombol di tiap tugas mengikuti keadaan timer:
@@ -77,21 +131,39 @@ function getStartFocusLabel(taskId) {
 
 function updateTaskButtons() {
     document.querySelectorAll(".task-item").forEach(function (li) {
-        const label = getStartFocusLabel(li.dataset.id);
+        // Tombol Start Focus (Pomodoro)
         const button = li.querySelector(".start-focus-btn");
         const text = li.querySelector(".start-focus-text");
-        if (!button || !text) return;
+        if (button && text) {
+            const label = getStartFocusLabel(li.dataset.id);
+            text.textContent = label;
+            button.classList.toggle("is-running", label === "Focusing…");
+        }
 
-        text.textContent = label;
-        button.classList.toggle("is-running", label === "Focusing…");
+        // Tombol stopwatch: kosong saat mati, "mm:ss" yang berjalan saat hidup
+        const swButton = li.querySelector(".stopwatch-btn");
+        const swText = li.querySelector(".stopwatch-text");
+        if (swButton && swText) {
+            const running = stopwatchState.taskId === li.dataset.id;
+            const swLabel = running ? "Stop stopwatch and save time" : "Start stopwatch";
+
+            swText.textContent = running ? "Stop" : ""; // waktunya dilihat di kartu timer
+            swButton.classList.toggle("is-running", running);
+            swButton.setAttribute("aria-label", swLabel);
+            swButton.title = swLabel;
+        }
     });
 }
 
 function updateModeButtons() {
     const modeButtons = document.querySelectorAll("[data-mode]");
 
+    // Saat timer berjalan (atau ada sesi stopwatch), kartu sudah menulis mode-nya,
+    // jadi menu di atas tidak perlu diberi warna. Warna hanya muncul saat diam/dijeda.
+    const busy = timerState.isRunning || stopwatchState.taskId !== null;
+
     modeButtons.forEach((button) => {
-        button.classList.toggle("active", button.dataset.mode === timerState.mode);
+        button.classList.toggle("active", !busy && button.dataset.mode === timerState.mode);
     });
 }
 
@@ -105,6 +177,14 @@ function updateModeLabel() {
     };
 
     let label = modeNames[timerState.mode];
+
+    if (stopwatchState.taskId !== null) {
+        const swTask = todoList.find(function (t) {
+            return t.id === stopwatchState.taskId;
+        });
+        modeLabelEl.textContent = "Stopwatch" + (swTask ? " · " + swTask.text : "");
+        return;
+    }
 
     if (timerState.mode === "focus" && timerState.activeTaskId) {
         const activeTask = todoList.find(function (t) {
@@ -186,6 +266,17 @@ function renderTodo() {
           <path d="M20.494,7.968l-9.54-7A5,5,0,0,0,3,5V19a5,5,0,0,0,7.957,4.031l9.54-7a5,5,0,0,0,0-8.064Zm-1.184,6.45-9.54,7A3,3,0,0,1,5,19V5A2.948,2.948,0,0,1,6.641,2.328,3.018,3.018,0,0,1,8.006,2a2.97,2.97,0,0,1,1.764.589l9.54,7a3,3,0,0,1,0,4.836Z" fill="currentColor"/>
         </svg>
         <span class="start-focus-text">Start Focus</span>
+      </button>
+
+      <button type="button" class="stopwatch-btn" ${task.completed ? "disabled" : ""}>
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="14" r="7.5"/>
+          <path d="M12 14V10.5"/>
+          <path d="M12 6.5V2.5"/>
+          <path d="M9.5 2.5h5"/>
+          <path d="M18.5 8l1.5-1.5"/>
+        </svg>
+        <span class="stopwatch-text"></span>
       </button>
 
       <button type="button" class="edit-task-btn">
@@ -329,7 +420,21 @@ function formatDeadline(dateString) {
     return `${day} ${monthNames[month]} ${year}`;
 }
 
+// 75 detik -> "01:15", 3725 detik -> "1:02:05"
+function formatStopwatch(totalSeconds) {
+    const hours = Math.floor(totalSeconds / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+    const mm = String(minutes).padStart(2, "0");
+    const ss = String(seconds).padStart(2, "0");
+
+    return hours > 0 ? hours + ":" + mm + ":" + ss : mm + ":" + ss;
+}
+
 function formatTimeSpent(seconds) {
+    // Di bawah satu menit tampilkan detik, supaya stopwatch singkat tetap terlihat tersimpan
+    if (seconds > 0 && seconds < 60) return `${seconds}s`;
+
     const hours = Math.floor(seconds / 3600);
     const minutes= Math.floor((seconds % 3600) / 60);
     return `${hours}h ${minutes}m`;

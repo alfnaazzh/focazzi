@@ -2,6 +2,7 @@
   --color-primary: #484C7F;
   --color-accent: #AC8DAF;
   --color-card: #DDB6C6;
+  --color-card-glass: rgba(245, 222, 232, 0.55); /* kartu timer: tembus pandang */
   --color-bg: #F7EEEE;
 
   --color-priority-high: #AF51B8;

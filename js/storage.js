@@ -62,3 +62,22 @@ function loadTodos() {
 function saveTodos(todos) {
     writeStorage(STORAGE_KEYS.todos, todos);
 }
+
+// ---------- Statistik ----------
+
+const DEFAULT_STATS = {
+    sessionsCompletedToday: 0,
+    lastSessionDate: "", // YYYY-MM-DD, tanggal sesi fokus terakhir selesai
+};
+
+function loadStats() {
+    const saved = readStorage(STORAGE_KEYS.stats, {});
+    return {
+        sessionsCompletedToday: Number(saved.sessionsCompletedToday) || 0,
+        lastSessionDate: typeof saved.lastSessionDate === "string" ? saved.lastSessionDate : "",
+    };
+}
+
+function saveStats(stats) {
+    writeStorage(STORAGE_KEYS.stats, stats);
+}

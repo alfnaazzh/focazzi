@@ -81,7 +81,9 @@ button svg {
   max-width: 400px;
   margin: 24px auto 0;
   padding: 60px 20px;
-  background: var(--color-card);
+  background: var(--color-card-glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border: 2px solid var(--color-primary);
   border-radius: 32px;
   text-align: center;
@@ -805,6 +807,58 @@ hr {
   color: white;
 }
 
+/* Sedang fokus: ikon play dihilangkan, cukup teks "Focusing…" */
+.start-focus-btn.is-running svg {
+  display: none;
+}
+
+/* ---------- Stopwatch per tugas ---------- */
+.stopwatch-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  margin-left: 8px;
+  background: var(--color-button-bg);
+  border: 1px solid var(--color-primary);
+  border-radius: 10px;
+  font-weight: 600;
+  color: var(--color-primary);
+  white-space: nowrap;
+}
+
+.stopwatch-btn svg {
+  width: 20px;
+  height: 20px;
+}
+
+.stopwatch-text {
+  font-variant-numeric: tabular-nums;
+}
+
+.stopwatch-text:empty {
+  display: none; /* saat mati hanya ikon yang terlihat */
+}
+
+.stopwatch-btn.is-running {
+  background: var(--color-primary);
+  color: white;
+}
+
+/* Sedang berjalan: cukup tulisan "Stop" (waktunya dilihat di kartu timer) */
+.stopwatch-btn.is-running svg {
+  display: none;
+}
+
+/* Format jam (1:02:05) lebih panjang dari mm:ss, hurufnya dikecilkan */
+.timer-display.is-long span {
+  font-size: 72px;
+}
+
+.stopwatch-btn:disabled {
+  cursor: not-allowed;
+}
+
 /* ---------- Aksesibilitas keyboard ---------- */
 :focus-visible {
   outline: 3px solid var(--color-accent);
@@ -908,9 +962,20 @@ hr {
     font-size: 13px;
   }
 
-  .start-focus-btn svg {
+  .start-focus-btn svg,
+  .stopwatch-btn svg {
     width: 16px;
     height: 16px;
+  }
+
+  .stopwatch-btn {
+    margin-left: 0;
+    padding: 6px 8px;
+    font-size: 13px;
+  }
+
+  .timer-display.is-long span {
+    font-size: 52px;
   }
 
   .edit-task-btn,
@@ -953,13 +1018,43 @@ hr {
   }
 }
 
-/* Tombol Start Focus saat tugas sedang difokuskan */
-.start-focus-btn.is-running {
-  background: var(--color-primary);
-  color: white;
+/* ---------- Penghitung sesi fokus ---------- */
+.session-tracker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 12px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 16px auto 0;
+  padding: 6px 16px;
+  background: var(--color-card-glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--color-primary);
+  border-radius: 999px;
+  color: var(--color-primary);
+  font-size: 13px;
+  font-weight: 600;
 }
 
-/* Sedang fokus: ikon play dihilangkan, cukup teks "Focusing…" */
-.start-focus-btn.is-running svg {
-  display: none;
+.session-dots {
+  display: flex;
+  gap: 6px;
+}
+
+.session-dot {
+  width: 10px;
+  height: 10px;
+  border: 1.5px solid var(--color-primary);
+  border-radius: 50%;
+}
+
+.session-dot.is-filled {
+  background: var(--color-primary);
+}
+
+.session-count {
+  margin: 0;
 }
