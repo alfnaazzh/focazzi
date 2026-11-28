@@ -290,7 +290,6 @@ timerCallbacks.onFocusComplete = function (taskId, seconds) {
   renderTodo();
 };
 
-// Sesi habis sendiri -> bunyi (kalau diaktifkan) + popup
 timerCallbacks.onSessionEnd = function (endedMode) {
   if (endedMode === "focus") {
     recordFocusSession();

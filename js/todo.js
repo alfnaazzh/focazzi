@@ -72,9 +72,6 @@ const filterState = {
     status: [],
 };
 
-// Tanggal hari ini (zona waktu lokal) dalam format YYYY-MM-DD,
-// supaya bisa dibandingkan langsung dengan nilai <input type="date">.
-// Jangan pakai toISOString(): itu UTC dan bisa meleset sehari.
 function getTodayString() {
     const now = new Date();
     const month = String(now.getMonth() + 1).padStart(2, "0");

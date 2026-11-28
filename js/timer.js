@@ -21,8 +21,6 @@ const timerState = {
 
 let intervalId = null; //Untuk menyimpan ID dari setInterval
 
-// Model tidak boleh tahu soal todo/storage/DOM. Controller (app.js) mengisi
-// fungsi ini supaya timer bisa "memberi kabar" saat sesi fokus selesai.
 const timerCallbacks = {
     onFocusComplete: null, // dipanggil dengan (taskId, seconds)
     onSessionEnd: null,    // dipanggil dengan (endedMode) saat sesi habis sendiri
@@ -161,14 +159,6 @@ function switchMode(mode) {
     updateModeButtons();
 }
 
-// ---------- Stopwatch (hitung maju, per tugas) ----------
-// Berbeda dengan Pomodoro: tidak ada batas waktu, dan waktunya disimpan
-// ke tugas kapan pun kamu menekan Stop. Dihitung dari jam (timestamp), bukan
-// dari jumlah tick, jadi tetap akurat walau tab browser sedang di background.
-
-// taskId !== null artinya ada sesi stopwatch (berjalan ATAU dijeda).
-// Waktu yang sudah terkumpul disimpan di accumulatedMs; selama berjalan,
-// ditambah (sekarang - startedAt). Saat dijeda, startedAt = null.
 const stopwatchState = {
     taskId: null,        // tugas yang sedang dihitung (null = tidak ada sesi)
     accumulatedMs: 0,    // waktu yang sudah terkumpul sebelum jeda terakhir

@@ -837,7 +837,7 @@ hr {
 }
 
 .stopwatch-text:empty {
-  display: none; /* saat mati hanya ikon yang terlihat */
+  display: none; 
 }
 
 .stopwatch-btn.is-running {
@@ -845,12 +845,10 @@ hr {
   color: white;
 }
 
-/* Sedang berjalan: cukup tulisan "Stop" (waktunya dilihat di kartu timer) */
 .stopwatch-btn.is-running svg {
   display: none;
 }
 
-/* Format jam (1:02:05) lebih panjang dari mm:ss, hurufnya dikecilkan */
 .timer-display.is-long span {
   font-size: 72px;
 }
@@ -865,9 +863,8 @@ hr {
   outline-offset: 2px;
 }
 
-/* ---------- Perbaikan umum (semua ukuran layar) ---------- */
 .stepper {
-  flex-shrink: 0; /* stepper tidak boleh terjepit label yang panjang */
+  flex-shrink: 0; 
 }
 
 #settings-panel {

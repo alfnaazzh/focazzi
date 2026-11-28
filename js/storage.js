@@ -1,6 +1,3 @@
-// Storage layer: satu-satunya file yang boleh menyentuh localStorage.
-// Model (timer.js, todo.js) dan View (ui.js) tidak boleh memanggil localStorage langsung.
-
 const STORAGE_KEYS = {
     settings: "aziva_settings",
     todos: "aziva_todos",
