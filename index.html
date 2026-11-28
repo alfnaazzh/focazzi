@@ -4,6 +4,7 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>FocAzzi</title>
+        <link rel="icon" type="image/png" href="assets/icons/logo.svg">
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
         <link rel="stylesheet" href="css/variables.css">
@@ -226,13 +227,14 @@
         <main>
             <!-- MODE: Focus, Short Break, Long Break -->
             <div class="mode-selector">
-                <button>Focus</button>
-                <button>Short Break</button>
-                <button>Long Break</button>
+                <button data-mode="focus">Focus</button>
+                <button data-mode="shortBreak">Short Break</button>
+                <button data-mode="longBreak">Long Break</button>
             </div>
 
             <!-- Display Timer -->
             <div class="timer-display">
+                <p id="timer-mode-label">Focus</p>
                 <span>25:00</span>
             </div>
 
@@ -350,6 +352,7 @@
                 <ul id="task-list"></ul>
             </section>
         </main>
+        <script src="js/storage.js"></script>
         <script src="js/timer.js"></script>
         <script src="js/todo.js"></script>
         <script src="js/ui.js"></script>

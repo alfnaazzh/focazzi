@@ -8,7 +8,7 @@ const timerState = {
     focusDuration: 25,
     shortBreakDuration: 5,
     longBreakDuration: 15,
-    longBreakInterval: 4,
+    pomodoroInterval: 4,
 
     autoStartFocus: true,
     autoStartBreak: true,
@@ -74,7 +74,7 @@ function handleSessionEnd() {
     if (timerState.mode === "focus") {
         timerState.completedFocusSessions += 1;
 
-        if (timerState.completedFocusSessions % timerState.longBreakInterval === 0) {
+        if (timerState.completedFocusSessions % timerState.pomodoroInterval === 0) {
             timerState.mode = "longBreak";
             timerState.secondsRemaining = timerState.longBreakDuration * 60;
         } else {
@@ -95,6 +95,7 @@ function handleSessionEnd() {
     }
     renderTimer();
     updatePrimaryButton();
+    updateModeButtons();
 
     console.log("Session ended, new state:", timerState);
 }
@@ -103,5 +104,28 @@ function skipBreak() {
     if (timerState.mode !== "focus") {
         handleSessionEnd();
     }
+}
+
+function switchMode(mode) {
+    console.log("Mode dipilih:", mode);
+    timerState.mode = mode;
+    timerState.isRunning = false;
+
+    clearInterval(intervalId);
+    intervalId = null;
+
+    if (mode === "focus") {
+        timerState.secondsRemaining = timerState.focusDuration * 60;
+    } else if (mode === "shortBreak") {
+        timerState.secondsRemaining = timerState.shortBreakDuration * 60;
+    } else if (mode === "longBreak") {
+        timerState.secondsRemaining = timerState.longBreakDuration * 60;
+    }
+
+    console.log("Timer state setelah switch:", timerState);
+
+    renderTimer();
+    updatePrimaryButton();
+    updateModeButtons();
 }
 

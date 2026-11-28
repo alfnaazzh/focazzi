@@ -8,10 +8,11 @@ function addTodo(text, priority, deadline) {
     const newTask = {
         id: generateId(),
         text: text,
-        priority: priority,
-        deadline: deadline,
+        priority: priority || "Medium",
+        deadline: deadline || "",
         timeSpent: 0,
-        completed: false
+        completed: false,
+        createdAt: Date.now()
     };
 
     todoList.push(newTask);

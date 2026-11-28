@@ -23,8 +23,48 @@ restartButton.addEventListener("click", () => {
     updatePrimaryButton();
 });
 
+// ---------- Settings: state <-> storage <-> form ----------
+
+function applySettingsToState(settings) {
+    timerState.focusDuration = settings.focusDuration;
+    timerState.shortBreakDuration = settings.shortBreakDuration;
+    timerState.longBreakDuration = settings.longBreakDuration;
+    timerState.pomodoroInterval = settings.pomodoroInterval;
+    timerState.autoStartFocus = settings.autoStartFocus;
+    timerState.autoStartBreak = settings.autoStartBreak;
+    timerState.soundNotification = settings.soundNotification;
+}
+
+function getSettingsFromState() {
+    return {
+        focusDuration: timerState.focusDuration,
+        shortBreakDuration: timerState.shortBreakDuration,
+        longBreakDuration: timerState.longBreakDuration,
+        pomodoroInterval: timerState.pomodoroInterval,
+        autoStartFocus: timerState.autoStartFocus,
+        autoStartBreak: timerState.autoStartBreak,
+        soundNotification: timerState.soundNotification,
+    };
+}
+
+function fillSettingsForm(settings) {
+    document.querySelector("#focus-duration").value = settings.focusDuration;
+    document.querySelector("#short-break-duration").value = settings.shortBreakDuration;
+    document.querySelector("#long-break-duration").value = settings.longBreakDuration;
+    document.querySelector("#pomodoro-interval").value = settings.pomodoroInterval;
+    document.querySelector("#auto-start-focus").checked = settings.autoStartFocus;
+    document.querySelector("#auto-start-break").checked = settings.autoStartBreak;
+    document.querySelector("#sound-notification").checked = settings.soundNotification;
+}
+
+// Muat pengaturan tersimpan sebelum timer pertama kali digambar
+applySettingsToState(loadSettings());
+timerState.secondsRemaining = timerState.focusDuration * 60;
+fillSettingsForm(getSettingsFromState());
+
 renderTimer();
 updatePrimaryButton();
+updateModeButtons();
 
 const settingsTrigger = document.querySelector("#settings-trigger");
 const settingsBackdrop = document.querySelector("#settings-backdrop");
@@ -32,6 +72,7 @@ const settingsPanel = document.querySelector("#settings-panel");
 const closeSettingsBtn = document.querySelector("#close-settings");
 
 function openSettings() {
+    fillSettingsForm(getSettingsFromState());
     settingsBackdrop.hidden = false;
     settingsPanel.hidden = false;
 }
@@ -77,14 +118,7 @@ steppers.forEach((stepper) => {
 const resetSettingsBtn = document.querySelector("#reset-settings");
 
 resetSettingsBtn.addEventListener("click", () => {
-    document.querySelector("#focus-duration").value = 25;
-    document.querySelector("#short-break-duration").value = 5;
-    document.querySelector("#long-break-duration").value = 15;
-    document.querySelector("#pomodoro-interval").value = 4;
-   
-    document.querySelector("#auto-start-focus").checked = true;
-    document.querySelector("#auto-start-break").checked = true;
-    document.querySelector("#sound-notification").checked = true;
+    fillSettingsForm(DEFAULT_SETTINGS);
 });
 
 const saveSettingsBtn = document.querySelector("#save-settings");
@@ -93,7 +127,7 @@ saveSettingsBtn.addEventListener("click", () => {
     timerState.focusDuration = Number(document.querySelector("#focus-duration").value);
     timerState.shortBreakDuration = Number(document.querySelector("#short-break-duration").value);
     timerState.longBreakDuration = Number(document.querySelector("#long-break-duration").value);
-    timerState.longBreakInterval = Number(document.querySelector("#pomodoro-interval").value);
+    timerState.pomodoroInterval = Number(document.querySelector("#pomodoro-interval").value);
 
     timerState.autoStartFocus = document.querySelector("#auto-start-focus").checked;
     timerState.autoStartBreak = document.querySelector("#auto-start-break").checked;
@@ -109,6 +143,8 @@ saveSettingsBtn.addEventListener("click", () => {
         }
     }
 
+    saveSettings(getSettingsFromState());
+
     closeSettings();
     renderTimer();
 });
@@ -117,10 +153,33 @@ const addTaskTrigger = document.getElementById("add-task-trigger");
 const closeAddTaskBtn = document.getElementById("close-add-task");
 const addTaskBackdrop = document.getElementById("add-task-backdrop");
 
-addTaskTrigger.addEventListener("click", openAddTaskModal);
-closeAddTaskBtn.addEventListener("click", closeAddTaskModal);
+function resetAddTaskForm() {
+  const form = document.getElementById("add-task-form");
+  const prioritySelect = document.getElementById("priority-select");
+  const prioritySelectedText = document.getElementById("priority-selected-text");
 
-addTaskBackdrop.addEventListener("click", closeAddTaskModal);
+  form.reset();
+  form.dataset.editingId = ""; // WAJIB, reset penanda mode edit
+
+  prioritySelect.dataset.selected = "";
+  prioritySelectedText.textContent = "";
+  prioritySelectedText.classList.add("placeholder");
+
+  document.querySelectorAll("#priority-option li").forEach(function (opt) {
+    opt.classList.remove("is-selected");
+  });
+  document.getElementById("priority-option").hidden = true;
+}
+
+function cancelAddTask() {
+  closeAddTaskModal();
+  resetAddTaskForm(); // batal edit tidak boleh bocor ke "Add Task" berikutnya
+}
+
+addTaskTrigger.addEventListener("click", openAddTaskModal);
+closeAddTaskBtn.addEventListener("click", cancelAddTask);
+
+addTaskBackdrop.addEventListener("click", cancelAddTask);
 
 const priorityTrigger = document.querySelector("#priority-select .custom-select-trigger");
 const priorityOptionList = document.getElementById("priority-option");
@@ -160,11 +219,12 @@ addTaskForm.addEventListener("submit", function (event) {
   const titleInput = document.getElementById("task-title");
   const deadlineInput = document.getElementById("task-deadline");
   const prioritySelect = document.getElementById("priority-select");
-  const prioritySelectedText = document.getElementById("priority-selected-text");
 
-  const titleValue = titleInput.value;
+  const titleValue = titleInput.value.trim();
+  if (titleValue === "") return; // aturan bisnis: tugas kosong tidak boleh ditambahkan
+
   const deadlineValue = deadlineInput.value;
-  const priorityValue = prioritySelect.dataset.selected;
+  const priorityValue = prioritySelect.dataset.selected || "medium";
 
   const editingId = addTaskForm.dataset.editingId;
 
@@ -178,19 +238,10 @@ addTaskForm.addEventListener("submit", function (event) {
     addTodo(titleValue, capitalize(priorityValue), deadlineValue);
   }
 
+  saveTodos(todoList);
   renderTodo();
   closeAddTaskModal();
-
-  addTaskForm.reset();
-  addTaskForm.dataset.editingId = ""; // WAJIB, reset penanda mode edit
-
-  prioritySelect.dataset.selected = "";
-  prioritySelectedText.textContent = "";
-  prioritySelectedText.classList.add("placeholder");
-
-  priorityOptions.forEach(function (opt) {
-    opt.classList.remove("is-selected");
-  });
+  resetAddTaskForm();
 });
 
 const taskList = document.getElementById("task-list");
@@ -203,11 +254,13 @@ taskList.addEventListener("click", function (event) {
 
   if (event.target.closest(".task-checkbox")) {
     toggleTodo(taskId);
+    saveTodos(todoList);
     renderTodo();
   }
 
   if (event.target.closest(".delete-task-btn")) {
     deleteTodo(taskId);
+    saveTodos(todoList);
     renderTodo();
   }
 
@@ -219,4 +272,13 @@ taskList.addEventListener("click", function (event) {
   }
 });
 
+todoList = loadTodos();
 renderTodo();
+
+const modeButtons = document.querySelectorAll("[data-mode]");
+
+modeButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+        switchMode(button.dataset.mode);
+    });
+});

@@ -4,9 +4,24 @@ function formatTime(totalSeconds) {
     return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
 }
 
+function updateDocumentTitle() {
+    const time = formatTime(timerState.secondsRemaining);
+
+    const modeName = {
+        focus: "Focus",
+        shortBreak: "Short Break",
+        longBreak: "Long Break",
+    };
+
+    document.title = `${time} | ${modeName[timerState.mode]} - Focazzi`;
+}
+
 function renderTimer() {
     const timerDisplayEl = document.querySelector(".timer-display span");
     timerDisplayEl.textContent = formatTime(timerState.secondsRemaining);
+
+    updateDocumentTitle();
+    updateModeLabel();
 }
 
 function updatePrimaryButton() {
@@ -20,6 +35,26 @@ function updatePrimaryButton() {
     } else {
         textEl.textContent = "Skip Break";
     }
+}
+
+function updateModeButtons() {
+    const modeButtons = document.querySelectorAll("[data-mode]");
+
+    modeButtons.forEach((button) => {
+        button.classList.toggle("active", button.dataset.mode === timerState.mode);
+    });
+}
+
+function updateModeLabel() {
+    const modeLabelEl = document.querySelector("#timer-mode-label");
+
+    const modeNames = {
+        focus: "Focus",
+        shortBreak: "Short Break",
+        longBreak: "Long Break",
+    };
+
+    modeLabelEl.textContent = modeNames[timerState.mode];
 }
 
 const priorityIcons = {
@@ -66,7 +101,7 @@ function renderTodo() {
     li.innerHTML = `
       <input type="checkbox" class="task-checkbox" ${task.completed ? "checked" : ""} aria-label="Mark task done">
       <div class="task-info">
-        <h3 class="task-title">${task.text}</h3>
+        <h3 class="task-title">${escapeHtml(task.text)}</h3>
         <p class="task-meta">
           <strong>Deadline:</strong> <span class="task-deadline">${formatDeadline(task.deadline)}</span>
           <strong>Focused:</strong> <span class="task-time-spent">${formatTimeSpent(task.timeSpent)}</span>
@@ -144,7 +179,18 @@ function closeAddTaskModal() {
   backdrop.hidden = true;
 }
 
+function escapeHtml(text) {
+    return String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+}
+
 function formatDeadline(dateString) {
+    if (!dateString) return "No deadline";
+
     const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
     const parts = dateString.split("-");
