@@ -194,6 +194,16 @@ priorityTrigger.addEventListener("click", togglePriorityDropdown);
 const priorityOptions = document.querySelectorAll("#priority-option li");
 
 priorityOptions.forEach(function (option) {
+  // Supaya bisa dipilih dengan keyboard (Tab, lalu Enter / Spasi)
+  option.tabIndex = 0;
+  option.setAttribute("role", "option");
+  option.addEventListener("keydown", function (event) {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      option.click();
+    }
+  });
+
   option.addEventListener("click", function () {
     const value = option.dataset.value; 
     const text = option.querySelector("span").textContent; 
@@ -240,9 +250,56 @@ addTaskForm.addEventListener("submit", function (event) {
 
   saveTodos(todoList);
   renderTodo();
+  renderTimer();
   closeAddTaskModal();
   resetAddTaskForm();
 });
+
+// Timer berhenti -> sesi fokus selesai penuh -> waktunya dicatat ke tugas
+timerCallbacks.onFocusComplete = function (taskId, seconds) {
+  addTimeSpent(taskId, seconds);
+  saveTodos(todoList);
+  renderTodo();
+};
+
+// Sesi habis sendiri -> bunyi (kalau diaktifkan) + popup
+timerCallbacks.onSessionEnd = function (endedMode) {
+  if (timerState.soundNotification) {
+    playNotificationSound();
+  }
+  showNotification(endedMode);
+};
+
+document.getElementById("close-notification").addEventListener("click", closeNotification);
+
+function startFocusOnTask(taskId) {
+  const isSameTask = timerState.activeTaskId === taskId;
+
+  if (!isSameTask) {
+    if (timerState.sessionElapsed > 0) {
+      const ok = confirm("Sesi fokus yang sedang berjalan akan dibuang. Lanjut?");
+      if (!ok) return;
+    }
+    timerState.activeTaskId = taskId;
+    switchMode("focus"); // sesi baru, waktu sesi lama dibuang
+  } else if (timerState.mode !== "focus") {
+    switchMode("focus");
+  }
+
+  startTimer();
+  updatePrimaryButton();
+  renderTimer();
+  renderTodo();
+}
+
+// Tugas selesai/dihapus: lepas dari timer, supaya tidak ada waktu masuk ke tugas yang sudah tidak aktif
+function releaseTask(taskId) {
+  if (timerState.activeTaskId === taskId) {
+    timerState.activeTaskId = null;
+    discardSessionTime();
+    renderTimer();
+  }
+}
 
 const taskList = document.getElementById("task-list");
 
@@ -254,14 +311,21 @@ taskList.addEventListener("click", function (event) {
 
   if (event.target.closest(".task-checkbox")) {
     toggleTodo(taskId);
+    const toggled = todoList.find(function (t) { return t.id === taskId; });
+    if (toggled && toggled.completed) releaseTask(taskId);
     saveTodos(todoList);
     renderTodo();
   }
 
   if (event.target.closest(".delete-task-btn")) {
     deleteTodo(taskId);
+    releaseTask(taskId);
     saveTodos(todoList);
     renderTodo();
+  }
+
+  if (event.target.closest(".start-focus-btn")) {
+    startFocusOnTask(taskId);
   }
 
   if (event.target.closest(".edit-task-btn")) {
@@ -274,6 +338,51 @@ taskList.addEventListener("click", function (event) {
 
 todoList = loadTodos();
 renderTodo();
+
+// ---------- Filter ----------
+
+const filterTrigger = document.getElementById("filter-trigger");
+const filterPanel = document.getElementById("filter-panel");
+const filterWrapper = document.querySelector(".filter-wrapper");
+
+function closeFilterPanel() {
+  filterPanel.hidden = true;
+  filterTrigger.setAttribute("aria-expanded", "false");
+}
+
+filterTrigger.addEventListener("click", function () {
+  filterPanel.hidden = !filterPanel.hidden;
+  filterTrigger.setAttribute("aria-expanded", String(!filterPanel.hidden));
+});
+
+// Klik di luar panel / tekan Escape = tutup panel
+document.addEventListener("click", function (event) {
+  if (!filterWrapper.contains(event.target)) closeFilterPanel();
+});
+
+document.addEventListener("keydown", function (event) {
+  if (event.key !== "Escape") return;
+
+  closeFilterPanel();
+  if (!settingsPanel.hidden) closeSettings();
+  if (!document.getElementById("add-task-modal").hidden) cancelAddTask();
+});
+
+document.querySelectorAll(".filter-chip").forEach(function (chip) {
+  chip.addEventListener("click", function () {
+    toggleFilter(chip.dataset.filterType, chip.dataset.value);
+    renderFilters();
+    renderTodo();
+  });
+});
+
+document.getElementById("clear-filters").addEventListener("click", function () {
+  clearFilters();
+  renderFilters();
+  renderTodo();
+});
+
+renderFilters();
 
 const modeButtons = document.querySelectorAll("[data-mode]");
 

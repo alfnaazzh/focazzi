@@ -747,3 +747,219 @@ hr {
   text-align: center;
   padding: 24px 0;
 }
+
+/* Label mode di atas angka timer */
+#timer-mode-label {
+  max-width: 100%;
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Tugas yang sedang difokuskan */
+.task-item.is-active {
+  background: var(--color-button-bg);
+  border-width: 2px;
+  box-shadow: 0 0 0 3px var(--color-accent);
+}
+
+.start-focus-btn:disabled {
+  cursor: not-allowed;
+}
+
+/* Tombol mode yang sedang aktif */
+.mode-selector button.active {
+  background: var(--color-primary);
+  color: white;
+}
+
+/* Baris "filter aktif" + tombol Clear */
+#active-filters {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+
+#clear-filters {
+  padding: 4px 12px;
+  border: 1px solid var(--color-primary);
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+#clear-filters:hover {
+  background: var(--color-button-bg);
+}
+
+/* Tombol Start Focus saat tugas sedang difokuskan */
+.start-focus-btn.is-running {
+  background: var(--color-primary);
+  color: white;
+}
+
+/* ---------- Aksesibilitas keyboard ---------- */
+:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* ---------- Perbaikan umum (semua ukuran layar) ---------- */
+.stepper {
+  flex-shrink: 0; /* stepper tidak boleh terjepit label yang panjang */
+}
+
+#settings-panel {
+  max-height: calc(100vh - 32px); /* panel bisa di-scroll di layar pendek */
+}
+
+.form-field {
+  min-width: 0;
+}
+
+#task-deadline {
+  min-width: 0;
+}
+
+/* ---------- Responsif: layar HP ---------- */
+@media (max-width: 600px) {
+  .top-bar {
+    padding: 16px;
+  }
+
+  main {
+    padding: 0 16px 32px;
+  }
+
+  section {
+    padding: 16px;
+  }
+
+  .mode-selector {
+    margin-top: 24px;
+  }
+
+  .mode-selector button {
+    padding: 8px 12px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  .timer-display {
+    padding: 40px 16px;
+  }
+
+  .timer-display span {
+    font-size: 72px;
+  }
+
+  .control-buttons {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .control-buttons button {
+    padding: 10px 14px;
+    font-size: 14px;
+  }
+
+  .task-header h2 {
+    font-size: 20px;
+  }
+
+  .task-header-actions {
+    gap: 8px;
+  }
+
+  #add-task-trigger {
+    padding: 8px 14px;
+    white-space: nowrap;
+  }
+
+  /* Satu tugas = dua baris: [centang + judul] lalu [prioritas + tombol] */
+  .task-item {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 12px;
+  }
+
+  .task-info {
+    flex: 1 1 calc(100% - 32px);
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .priority-badge {
+    padding: 4px 6px;
+    font-size: 12px;
+  }
+
+  .start-focus-btn {
+    margin-left: auto;
+    gap: 6px;
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+
+  .start-focus-btn svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .edit-task-btn,
+  .delete-task-btn {
+    margin-left: 0;
+  }
+
+  /* Modal tambah tugas: prioritas dan tanggal tersusun ke bawah */
+  .form-row {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .form-field:first-child {
+    flex: none;
+    margin-bottom: 16px;
+  }
+
+  #submit-add-task {
+    width: 100%;
+  }
+
+  /* Panel filter menjadi lembar di bawah layar */
+  #filter-panel {
+    position: fixed;
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: auto;
+    border-radius: 16px 16px 0 0;
+  }
+
+  #notification-popup {
+    top: 12px;
+    right: 12px;
+    left: 12px;
+    width: auto;
+    max-width: none;
+  }
+}
+
+/* Tombol Start Focus saat tugas sedang difokuskan */
+.start-focus-btn.is-running {
+  background: var(--color-primary);
+  color: white;
+}
+
+/* Sedang fokus: ikon play dihilangkan, cukup teks "Focusing…" */
+.start-focus-btn.is-running svg {
+  display: none;
+}

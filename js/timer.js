@@ -5,6 +5,10 @@ const timerState = {
     isRunning: false,
     completedFocusSessions: 0,
 
+    // Timer per task
+    activeTaskId: null,   // tugas yang sedang difokuskan (null = fokus umum)
+    sessionElapsed: 0,    // detik fokus yang sudah berjalan di sesi ini
+
     focusDuration: 25,
     shortBreakDuration: 5,
     longBreakDuration: 15,
@@ -17,6 +21,17 @@ const timerState = {
 
 let intervalId = null; //Untuk menyimpan ID dari setInterval
 
+// Model tidak boleh tahu soal todo/storage/DOM. Controller (app.js) mengisi
+// fungsi ini supaya timer bisa "memberi kabar" saat sesi fokus selesai.
+const timerCallbacks = {
+    onFocusComplete: null, // dipanggil dengan (taskId, seconds)
+    onSessionEnd: null,    // dipanggil dengan (endedMode) saat sesi habis sendiri
+};
+
+function discardSessionTime() {
+    timerState.sessionElapsed = 0;
+}
+
 function startTimer() {
     if (timerState.isRunning) return;
 
@@ -25,6 +40,9 @@ function startTimer() {
 
     intervalId = setInterval(() => {
         timerState.secondsRemaining -= 1;
+        if (timerState.mode === "focus") {
+            timerState.sessionElapsed += 1;
+        }
         renderTimer();
         updatePrimaryButton();
 
@@ -45,6 +63,7 @@ function pauseTimer() {
 
 function resetTimer() {
     pauseTimer();
+    discardSessionTime();
 
     timerState.mode = "focus";
     timerState.secondsRemaining = timerState.focusDuration * 60;
@@ -56,6 +75,7 @@ function resetTimer() {
 
 function restartTimer() {
     pauseTimer();
+    discardSessionTime();
 
     if (timerState.mode === "focus") {
         timerState.secondsRemaining = timerState.focusDuration * 60;
@@ -68,11 +88,18 @@ function restartTimer() {
     updatePrimaryButton();
 }
 
-function handleSessionEnd() {
+// naturalEnd = true kalau waktu habis sendiri, false kalau di-skip pengguna
+function handleSessionEnd(naturalEnd = true) {
+    const endedMode = timerState.mode;
     pauseTimer();
 
     if (timerState.mode === "focus") {
         timerState.completedFocusSessions += 1;
+
+        if (timerState.activeTaskId && timerState.sessionElapsed > 0 && timerCallbacks.onFocusComplete) {
+            timerCallbacks.onFocusComplete(timerState.activeTaskId, timerState.sessionElapsed);
+        }
+        discardSessionTime();
 
         if (timerState.completedFocusSessions % timerState.pomodoroInterval === 0) {
             timerState.mode = "longBreak";
@@ -97,12 +124,16 @@ function handleSessionEnd() {
     updatePrimaryButton();
     updateModeButtons();
 
+    if (naturalEnd && timerCallbacks.onSessionEnd) {
+        timerCallbacks.onSessionEnd(endedMode);
+    }
+
     console.log("Session ended, new state:", timerState);
 }
 
 function skipBreak() {
     if (timerState.mode !== "focus") {
-        handleSessionEnd();
+        handleSessionEnd(false); // di-skip: tanpa suara dan popup
     }
 }
 
@@ -113,6 +144,7 @@ function switchMode(mode) {
 
     clearInterval(intervalId);
     intervalId = null;
+    discardSessionTime();
 
     if (mode === "focus") {
         timerState.secondsRemaining = timerState.focusDuration * 60;
@@ -128,4 +160,3 @@ function switchMode(mode) {
     updatePrimaryButton();
     updateModeButtons();
 }
-

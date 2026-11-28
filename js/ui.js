@@ -24,17 +24,67 @@ function renderTimer() {
     updateModeLabel();
 }
 
+const primaryIcons = {
+    start: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M20.494,7.968l-9.54-7A5,5,0,0,0,3,5V19a5,5,0,0,0,7.957,4.031l9.54-7a5,5,0,0,0,0-8.064Zm-1.184,6.45-9.54,7A3,3,0,0,1,5,19V5A2.948,2.948,0,0,1,6.641,2.328,3.018,3.018,0,0,1,8.006,2a2.97,2.97,0,0,1,1.764.589l9.54,7a3,3,0,0,1,0,4.836Z" fill="currentColor"/>
+    </svg>`,
+    pause: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <rect x="5" y="3" width="5" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2"/>
+        <rect x="14" y="3" width="5" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2"/>
+    </svg>`,
+    skip: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M5 5.5v13a1.5 1.5 0 0 0 2.3 1.27l9.7-6.5a1.5 1.5 0 0 0 0-2.54L7.3 4.23A1.5 1.5 0 0 0 5 5.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+        <line x1="20" y1="4" x2="20" y2="20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </svg>`,
+};
+
 function updatePrimaryButton() {
     const iconEl = document.querySelector("#primary-control-icon");
     const textEl = document.querySelector("#primary-control-text");
 
+    let state;
     if (!timerState.isRunning) {
+        state = "start";
         textEl.textContent = "Start";
     } else if (timerState.mode === "focus") {
+        state = "pause";
         textEl.textContent = "Pause";
     } else {
+        state = "skip";
         textEl.textContent = "Skip Break";
     }
+
+    // Ganti ikon hanya kalau berubah (fungsi ini dipanggil tiap detik)
+    if (iconEl.dataset.icon !== state) {
+        iconEl.innerHTML = primaryIcons[state];
+        iconEl.dataset.icon = state;
+    }
+
+    updateTaskButtons();
+}
+
+// Label tombol di tiap tugas mengikuti keadaan timer:
+//   sedang fokus di tugas ini  -> "Focusing…"
+//   dijeda di tengah sesi      -> "Resume"
+//   selain itu                 -> "Start Focus"
+function getStartFocusLabel(taskId) {
+    const isThisTask = taskId === timerState.activeTaskId && timerState.mode === "focus";
+
+    if (isThisTask && timerState.isRunning) return "Focusing…";
+    if (isThisTask && timerState.sessionElapsed > 0) return "Resume";
+    return "Start Focus";
+}
+
+function updateTaskButtons() {
+    document.querySelectorAll(".task-item").forEach(function (li) {
+        const label = getStartFocusLabel(li.dataset.id);
+        const button = li.querySelector(".start-focus-btn");
+        const text = li.querySelector(".start-focus-text");
+        if (!button || !text) return;
+
+        text.textContent = label;
+        button.classList.toggle("is-running", label === "Focusing…");
+    });
 }
 
 function updateModeButtons() {
@@ -54,7 +104,18 @@ function updateModeLabel() {
         longBreak: "Long Break",
     };
 
-    modeLabelEl.textContent = modeNames[timerState.mode];
+    let label = modeNames[timerState.mode];
+
+    if (timerState.mode === "focus" && timerState.activeTaskId) {
+        const activeTask = todoList.find(function (t) {
+            return t.id === timerState.activeTaskId;
+        });
+        if (activeTask) {
+            label += " · " + activeTask.text;
+        }
+    }
+
+    modeLabelEl.textContent = label;
 }
 
 const priorityIcons = {
@@ -81,19 +142,26 @@ function renderTodo() {
 
   taskList.innerHTML = ""; 
 
-  if (todoList.length === 0) {
+  const visibleTodos = getFilteredTodos();
+
+  if (visibleTodos.length === 0) {
     emptyState.hidden = false;
+    emptyState.textContent = todoList.length === 0
+      ? "No tasks yet — add new one to stay focused."
+      : "No tasks match your filters.";
   } else {
     emptyState.hidden = true;
   }
 
-  const sortedList = [...todoList].sort(function (a, b) {
+  const sortedList = [...visibleTodos].sort(function (a, b) {
     return a.completed - b.completed;
   });
   
   sortedList.forEach(function (task) {
     const li = document.createElement("li");
-    li.className = task.completed ? "task-item completed" : "task-item";
+    li.className = "task-item";
+    if (task.completed) li.classList.add("completed");
+    if (task.id === timerState.activeTaskId) li.classList.add("is-active");
     li.dataset.id = task.id; 
 
     const priorityClass = "priority-" + task.priority.toLowerCase(); 
@@ -113,11 +181,11 @@ function renderTodo() {
         ${task.priority}
       </span>
 
-      <button type="button" class="start-focus-btn">
+      <button type="button" class="start-focus-btn" ${task.completed ? "disabled" : ""}>
         <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
           <path d="M20.494,7.968l-9.54-7A5,5,0,0,0,3,5V19a5,5,0,0,0,7.957,4.031l9.54-7a5,5,0,0,0,0-8.064Zm-1.184,6.45-9.54,7A3,3,0,0,1,5,19V5A2.948,2.948,0,0,1,6.641,2.328,3.018,3.018,0,0,1,8.006,2a2.97,2.97,0,0,1,1.764.589l9.54,7a3,3,0,0,1,0,4.836Z" fill="currentColor"/>
         </svg>
-        Start Focus
+        <span class="start-focus-text">Start Focus</span>
       </button>
 
       <button type="button" class="edit-task-btn">
@@ -139,6 +207,66 @@ function renderTodo() {
     `;
 
     taskList.appendChild(li);
+  });
+
+  updateTaskButtons();
+}
+
+// ---------- Notifikasi sesi selesai ----------
+
+const notificationSound = new Audio("assets/sounds/done.mp3");
+
+const notificationCheckIcon = `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+    <path d="M12,0A12,12,0,1,0,24,12,12.013,12.013,0,0,0,12,0Zm6.93,8.2-6.85,9.29a1,1,0,0,1-.72.4h-.08a1,1,0,0,1-.7-.29L5.73,12.76a1,1,0,0,1,1.41-1.41l4.07,4.06,6.17-8.37a1,1,0,0,1,1.55,1.17Z" fill="currentColor"/>
+</svg>`;
+
+let notificationTimeoutId = null;
+
+function playNotificationSound() {
+  notificationSound.currentTime = 0;
+  // play() mengembalikan Promise; browser bisa menolak (mis. belum ada interaksi)
+  notificationSound.play().catch(function (error) {
+    console.warn("Suara notifikasi tidak bisa diputar:", error);
+  });
+}
+
+function closeNotification() {
+  document.getElementById("notification-popup").hidden = true;
+  clearTimeout(notificationTimeoutId);
+}
+
+function showNotification(endedMode) {
+  const title = endedMode === "focus"
+    ? "Session done.<br>Keep the good work!"
+    : "Break is over.<br>Time to focus!";
+
+  document.getElementById("notification-icon").innerHTML = notificationCheckIcon;
+  document.getElementById("notification-title").innerHTML = title;
+  document.getElementById("notification-popup").hidden = false;
+
+  clearTimeout(notificationTimeoutId);
+  notificationTimeoutId = setTimeout(closeNotification, 10000); // hilang sendiri setelah 10 detik
+}
+
+function renderFilters() {
+  const count = countActiveFilters();
+
+  const badge = document.getElementById("filter-count");
+  badge.textContent = count;
+  badge.hidden = count === 0;
+
+  document.getElementById("active-filters").hidden = count === 0;
+
+  document.querySelectorAll(".filter-chip").forEach(function (chip) {
+    const type = chip.dataset.filterType;
+    const value = chip.dataset.value;
+
+    // Chip "All" menyala kalau tidak ada filter status yang dipilih
+    const pressed = (type === "status" && value === "all")
+      ? filterState.status.length === 0
+      : filterState[type].includes(value);
+
+    chip.setAttribute("aria-pressed", String(pressed));
   });
 }
 
@@ -210,4 +338,3 @@ function formatTimeSpent(seconds) {
 function capitalize(text) {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
-
