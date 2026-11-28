@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Creator: CorelDRAW 2019 -->
+<svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" width="60.5248mm" height="33.2526mm" version="1.1" style="shape-rendering:geometricPrecision; text-rendering:geometricPrecision; image-rendering:optimizeQuality; fill-rule:evenodd; clip-rule:evenodd"
+viewBox="0 0 6032.92 3314.52"
+ xmlns:xlink="http://www.w3.org/1999/xlink"
+ xmlns:xodm="http://www.corel.com/coreldraw/odm/2003">
+ <defs>
+  <font id="FontID0" horiz-adv-x="761" font-variant="normal" class="str1" style="fill-rule:nonzero" font-weight="400">
+	<font-face 
+		font-family="Lucida Handwriting">
+		<font-face-src>
+			<font-face-name name="Lucida Handwriting Italic"/>
+		</font-face-src>
+	</font-face>
+   <missing-glyph><path d="M0 0z"/></missing-glyph>
+   <glyph unicode="F" horiz-adv-x="612" d="M347.499 306l-68.1647 -336.999c-6.16819,-30.8324 -9.33448,-50.8337 -9.33448,-59.8337 0,-9.16724 2.16567,-18.8334 6.33259,-29.3329 -32.6664,-16.5005 -62.6655,-24.8343 -89.9999,-24.8343 -16.8321,0 -25.3332,6.83433 -25.3332,20.5001 0,7.16598 3.33354,27.3345 9.83338,60.4998l73.834 370 -7.33322 0c-29.3329,0 -60.8343,-6.99874 -94.6658,-20.999 15.9987,34.6649 29.999,56.999 42.1653,66.9996 12.1663,10.0006 31.6658,15.0009 58.3341,15.0009l13.1669 0 58.6658 292.997 -10.6668 0c-70.9993,0 -127.332,-19.4995 -169.333,-58.3313 12.668,51.4998 34.6677,86.0003 65.8346,103.167 22.1641,12.1663 90.8333,18.1644 205.999,18.1644l128.5 0c95.6664,0 175.167,8.33385 238.666,25.0016 -20.1657,-35.3338 -41.1675,-58.833 -63,-70.6677 -21.9997,-11.8318 -55.6667,-17.8327 -101.166,-17.8327l-42.8343 0.498897 -149 0 -58.6658 -292.997 105.5 0c65.5001,0 119.5,8.33102 162.167,24.9987 -15.6671,-37.0006 -33.6671,-60.667 -54,-70.8321 -20.3329,-10.1679 -60.3326,-15.1682 -120.002,-15.1682l-105.5 0z"/>
+  </font>
+  <style type="text/css">
+   <![CDATA[
+    @font-face { font-family:"Lucida Handwriting";font-variant:normal;font-weight:normal;src:url("#FontID0") format(svg)}
+    .str1 {stroke-width:5.67;stroke-miterlimit:22.9256}
+    .str2 {stroke:#484C7F;stroke-width:19.94;stroke-miterlimit:22.9256}
+    .str0 {stroke:#484C7F;stroke-width:17.58;stroke-miterlimit:22.9256}
+    .fil5 {fill:none;fill-rule:nonzero}
+    .fil2 {fill:#AC8DAF}
+    .fil4 {fill:#484C7F;fill-rule:nonzero}
+    .fil0 {fill:url(#id9)}
+    .fil3 {fill:url(#id10)}
+    .fil1 {fill:url(#id11)}
+    .fnt0 {font-weight:normal;font-size:3516.38px;font-family:'Lucida Handwriting'}
+   ]]>
+  </style>
+     <clipPath id="id0">
+      <path d="M1978.79 1161.61l2023.97 55.46 0 2097.44 -2023.97 -55.46 0 -2097.44z"/>
+     </clipPath>
+    <mask id="id1">
+  <linearGradient id="id2" gradientUnits="userSpaceOnUse" x1="4747.44" y1="1884.72" x2="6345.75" y2="1648.35">
+   <stop offset="0" style="stop-opacity:1; stop-color:white"/>
+   <stop offset="1" style="stop-opacity:0; stop-color:white"/>
+  </linearGradient>
+     <rect style="fill:url(#id2)" x="2188.73" y="1409.58" width="1766.84" height="1612.1"/>
+    </mask>
+    <mask id="id3">
+  <linearGradient id="id4" gradientUnits="userSpaceOnUse" x1="4747.44" y1="1884.72" x2="6345.75" y2="1648.35">
+   <stop offset="0" style="stop-opacity:1; stop-color:white"/>
+   <stop offset="1" style="stop-opacity:0; stop-color:white"/>
+  </linearGradient>
+     <rect style="fill:url(#id4)" x="3098.56" y="1397.17" width="1649.25" height="1623.56"/>
+    </mask>
+    <mask id="id5">
+  <linearGradient id="id6" gradientUnits="userSpaceOnUse" x1="4747.75" y1="1866.88" x2="6345.44" y2="1628.49">
+   <stop offset="0" style="stop-opacity:1; stop-color:white"/>
+   <stop offset="1" style="stop-opacity:0; stop-color:white"/>
+  </linearGradient>
+     <rect style="fill:url(#id6)" x="4626.91" y="492.84" width="1393.74" height="2496.39"/>
+    </mask>
+    <mask id="id7">
+  <linearGradient id="id8" gradientUnits="userSpaceOnUse" x1="4747.75" y1="1866.88" x2="6345.44" y2="1628.49">
+   <stop offset="0" style="stop-opacity:1; stop-color:white"/>
+   <stop offset="1" style="stop-opacity:0; stop-color:white"/>
+  </linearGradient>
+     <rect style="fill:url(#id8)" x="4616.94" y="482.87" width="1413.68" height="2516.32"/>
+    </mask>
+  <linearGradient id="id9" gradientUnits="userSpaceOnUse" x1="2213.52" y1="3041.79" x2="2080.46" y2="451.34">
+   <stop offset="0" style="stop-opacity:1; stop-color:#AC8DAF"/>
+   <stop offset="1" style="stop-opacity:1; stop-color:#DDB6C6"/>
+  </linearGradient>
+  <linearGradient id="id10" gradientUnits="userSpaceOnUse" x1="4704.55" y1="2440" x2="3141.82" y2="1977.9">
+   <stop offset="0" style="stop-opacity:1; stop-color:#484C7F"/>
+   <stop offset="1" style="stop-opacity:1; stop-color:#AC8DAF"/>
+  </linearGradient>
+  <linearGradient id="id11" gradientUnits="userSpaceOnUse" x1="55.43" y1="1603.59" x2="2226.75" y2="2823.91">
+   <stop offset="0" style="stop-opacity:1; stop-color:#DDB6C6"/>
+   <stop offset="1" style="stop-opacity:1; stop-color:#484C7F"/>
+  </linearGradient>
+ </defs>
+ <g id="Layer_x0020_1">
+  <metadata id="CorelCorpID_0Corel-Layer"/>
+  <g id="_826378472">
+   <path class="fil0 str0" d="M2732.65 2628.91l30.92 36.05c-372.37,477.07 -979.13,508.16 -1355.23,69.45 -261.57,-305.14 -342.63,-757.17 -242.47,-1164.64 193.24,-1.63 323.89,-19.19 391.92,-53.21 71.5,-35.74 134.79,-118.96 189.88,-249.07 -136.72,53.41 -306.54,82.46 -509.89,87.21 42.62,-99.15 97.17,-193.07 163.83,-278.48 372.37,-477.07 979.12,-508.15 1355.22,-69.44l-19.55 25.05 44.09 -23.62 -401.72 -480.46c80.58,-43.15 169.77,-69.03 261.49,-78.75l528.5 632.08 -729.24 390.7c-79.62,-43.26 -151.19,-99.92 -208.91,-168.95l495.29 -265.37c-248.4,-102.26 -539,-22.76 -737.67,231.77 -270.19,346.16 -268,884.85 4.89,1203.2 200.48,233.86 491.29,283.74 738.64,156.49z"/>
+   <text x="-457.1" y="2645.91"  class="fil1 str2 fnt0">F</text>
+   <g>
+    <g style="clip-path:url(#id0)">
+     <image x="1978.79" y="1161.61" width="2023.97" height="2152.9" xlink:href="logo_Images\logo_ImgID1.png"/>
+    </g>
+   </g>
+   <path class="fil2 str0" style="mask:url(#id1)" d="M3500.02 3012.89c259.07,-106.04 395.62,-185.7 446.76,-247.1 -137.17,-65.56 -311.93,-138.34 -529.51,-210.7 -17.66,-5.87 -34.29,-11.75 -50.31,-17.62 -553.79,-65.94 -1144.13,-129.08 -109.63,-552.48 733.34,-300.15 781.74,-448.44 550.89,-516.16 -337.8,-32.27 -700.88,-37.23 -700.88,-37.23 0,0 90.49,-6.08 230.05,-12.31 -501.94,-9.22 -1139.87,54.06 -1139.87,54.06 0,0 1908.51,-34.93 1055.8,314.07 -852.72,349 -1397.45,594.48 -710.16,798.94 687.3,204.46 956.86,426.52 956.86,426.52z"/>
+   <path class="fil3 str0" style="mask:url(#id3)" d="M4360.03 3011.94c147.07,-54.78 255.02,-102.44 331.33,-144.36 -41.12,-71.31 -62.56,-160.23 -64.32,-266.1 -533.04,-130.79 -1789.78,-135.59 -476.75,-624.66 297.6,-110.85 483.81,-200.7 586.25,-273.58 1.66,-27.77 2.49,-52.32 2.49,-73.68 0,-61.8 -14,-112.46 -42.04,-151.43l10.1 -3.06c-402.18,-123.83 -1599.72,-43.46 -1599.72,-43.46 0,0 1908.65,26.03 1045.23,347.62 -863.42,321.6 -1415.72,549.57 -735.31,775.86 680.42,226.28 942.75,456.84 942.75,456.84z"/>
+   <path class="fil4" style="mask:url(#id5)" d="M6020.65 1626.26c-187.27,427.11 -376.68,760.94 -568.2,1001.53 -191.52,241.14 -363.51,361.44 -515.97,361.44 -93,0 -167.74,-39.18 -224.22,-118.09 -56.91,-78.36 -85.35,-182.1 -85.35,-310.11 0,-48.56 8.06,-125.81 24.62,-231.21l27.18 -177.68c40.35,-256.59 60.31,-436.49 60.31,-540.22 0,-61.25 -14.02,-111.47 -42.05,-150.09 107.87,-32.55 174.96,-48.56 202.57,-48.56 61.14,0 91.72,55.74 91.72,167.76 0,82.77 -11.89,201.96 -35.67,356.46l-48.41 314.53c-23.77,151.75 -35.66,250.53 -35.66,295.22 0,133.54 43.74,200.3 130.8,200.3 103.61,0 241.63,-113.11 414.05,-339.36 172.41,-226.79 339.3,-513.73 501.1,-860.82l103.2 78.9zm-1107.1 -813.36l17.41 1.65c55.63,-3.31 135.05,-39.73 239.08,-109.26 104.04,-69.53 185.58,-140.17 244.61,-212.45 -36.52,148.44 -101.07,273.14 -194.07,373.02 -140.99,152.85 -236.1,229.56 -285.8,229.56 -33.12,0 -49.68,-26.48 -49.68,-78.9 0,-75.6 9.34,-143.47 28.45,-203.62z"/>
+   <path id="1" class="fil5 str2" style="mask:url(#id7)" d="M6020.65 1626.26c-187.27,427.11 -376.68,760.94 -568.2,1001.53 -191.52,241.14 -363.51,361.44 -515.97,361.44 -93,0 -167.74,-39.18 -224.22,-118.09 -56.91,-78.36 -85.35,-182.1 -85.35,-310.11 0,-48.56 8.06,-125.81 24.62,-231.21l27.18 -177.68c40.35,-256.59 60.31,-436.49 60.31,-540.22 0,-61.25 -14.02,-111.47 -42.05,-150.09 107.87,-32.55 174.96,-48.56 202.57,-48.56 61.14,0 91.72,55.74 91.72,167.76 0,82.77 -11.89,201.96 -35.67,356.46l-48.41 314.53c-23.77,151.75 -35.66,250.53 -35.66,295.22 0,133.54 43.74,200.3 130.8,200.3 103.61,0 241.63,-113.11 414.05,-339.36 172.41,-226.79 339.3,-513.73 501.1,-860.82l103.2 78.9zm-1107.1 -813.36l17.41 1.65c55.63,-3.31 135.05,-39.73 239.08,-109.26 104.04,-69.53 185.58,-140.17 244.61,-212.45 -36.52,148.44 -101.07,273.14 -194.07,373.02 -140.99,152.85 -236.1,229.56 -285.8,229.56 -33.12,0 -49.68,-26.48 -49.68,-78.9 0,-75.6 9.34,-143.47 28.45,-203.62z"/>
+  </g>
+ </g>
+</svg>

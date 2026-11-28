@@ -1,0 +1,361 @@
+<!Doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>FocAzzi</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="css/variables.css">
+        <link rel="stylesheet" href="css/style.css">
+    </head>
+
+    <body>
+        <!-- HEADER: app name and tagline -->
+        <div class="top-bar">
+            <header>
+                <h1><img src="assets/icons/logo.svg" alt="FocAzzi"></h1>
+                <p>Build better study habits, every day.</p>
+            </header>
+
+            <!-- Settings Button -->
+            <button type="button" id="settings-trigger" aria-label="Open Settings">
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12,8a4,4,0,1,0,4,4A4,4,0,0,0,12,8Zm0,6a2,2,0,1,1,2-2A2,2,0,0,1,12,14Z" fill="currentColor"/>
+                    <path d="M21.294,13.9l-.444-.256a9.1,9.1,0,0,0,0-3.29l.444-.256a3,3,0,1,0-3-5.2l-.445.257A8.977,8.977,0,0,0,15,3.513V3A3,3,0,0,0,9,3v.513A8.977,8.977,0,0,0,6.152,5.159L5.705,4.9a3,3,0,0,0-3,5.2l.444.256a9.1,9.1,0,0,0,0,3.29l-.444.256a3,3,0,1,0,3,5.2l.445-.257A8.977,8.977,0,0,0,9,20.487V21a3,3,0,0,0,6,0v-.513a8.977,8.977,0,0,0,2.848-1.646l.447.258a3,3,0,0,0,3-5.2Zm-2.548-3.776a7.048,7.048,0,0,1,0,3.75,1,1,0,0,0,.464,1.133l1.084.626a1,1,0,0,1-1,1.733l-1.086-.628a1,1,0,0,0-1.215.165,6.984,6.984,0,0,1-3.243,1.875,1,1,0,0,0-.751.969V21a1,1,0,0,1-2,0V19.748a1,1,0,0,0-.751-.969A6.984,6.984,0,0,1,7.006,16.9a1,1,0,0,0-1.215-.165l-1.084.627a1,1,0,1,1-1-1.732l1.084-.626a1,1,0,0,0,.464-1.133,7.048,7.048,0,0,1,0-3.75A1,1,0,0,0,4.79,8.992L3.706,8.366a1,1,0,0,1,1-1.733l1.086.628A1,1,0,0,0,7.006,7.1a6.984,6.984,0,0,1,3.243-1.875A1,1,0,0,0,11,4.252V3a1,1,0,0,1,2,0V4.252a1,1,0,0,0,.751.969A6.984,6.984,0,0,1,16.994,7.1a1,1,0,0,0,1.215.165l1.084-.627a1,1,0,1,1,1,1.732l-1.084.626A1,1,0,0,0,18.746,10.125Z" fill="currentColor"/>
+                </svg>
+            </button>
+        </div>
+
+        <div id="settings-backdrop" hidden></div>
+        <div id="settings-panel" hidden>
+            <div class="settings-header">
+                <h2>Timer Settings</h2>
+                <button type="button" id="close-settings" aria-label="Close">
+                    <svg viewBox="0 0 78.667 78.67" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M55.182,24.972c-1.219-1.218-3.191-1.217-4.408,0L39.335,36.411L27.9,24.972
+		                    c-1.218-1.217-3.19-1.218-4.408,0c-1.217,1.217-1.217,3.19,0,4.408l11.436,11.439L23.492,52.253c-1.217,1.218-1.217,3.19,0,4.408
+		                    c0.608,0.608,1.406,0.912,2.204,0.912c0.797,0,1.595-0.304,2.204-0.912l11.435-11.435l11.431,11.434
+		                    c0.608,0.609,1.406,0.913,2.204,0.913s1.595-0.304,2.203-0.912c1.218-1.217,1.218-3.19,0.001-4.407L43.742,40.819l11.44-11.44
+		                    C56.399,28.163,56.399,26.189,55.182,24.972z" fill="currentColor"/>
+                        <path d="M39.34,0C17.648,0,0,17.648,0,39.34C0,61.027,17.648,78.67,39.34,78.67
+		                    c21.685,0,39.327-17.644,39.327-39.331C78.667,17.648,61.025,0,39.34,0z M39.34,72.438c-18.255,0-33.106-14.848-33.106-33.098
+		                    c0-18.255,14.852-33.106,33.106-33.106c18.249,0,33.094,14.852,33.094,33.106C72.434,57.59,57.588,72.438,39.34,72.438z" fill="currentColor"/>
+                    </svg>
+                </button>
+            </div>
+            <hr>
+
+            <!-- Focus Duration -->
+            <div class="setting-row">
+                <label for="focus-duration">Focus</label>
+                <div class="stepper">
+                    <button type="button" aria-label="Decrease">
+                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <rect y="11" width="24" height="2" rx="1" fill="currentColor"/>
+                        </svg>
+                    </button>
+                    <input type="number" id="focus-duration" name="focus-duration" value="25" readonly>
+                    <button type="button" aria-label="Increase">
+                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M23,11H13V1a1,1,0,0,0-1-1h0a1,1,0,0,0-1,1V11H1a1,1,0,0,0-1,1H0a1,1,0,0,0,1,1H11V23a1,1,0,0,0,1,1h0a1,1,0,0,0,1-1V13H23a1,1,0,0,0,1-1h0A1,1,0,0,0,23,11Z" fill="currentColor"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Short Break Duration -->
+            <div class="setting-row">
+                <label for="short-break-duration">Short Break</label>
+                <div class="stepper">
+                    <button type="button" aria-label="Decrease">
+                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <rect y="11" width="24" height="2" rx="1" fill="currentColor"/>
+                        </svg>
+                    </button>
+                    <input type="number" id="short-break-duration" name="short-break-duration" value="5" readonly>
+                    <button type="button" aria-label="Increase">
+                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M23,11H13V1a1,1,0,0,0-1-1h0a1,1,0,0,0-1,1V11H1a1,1,0,0,0-1,1H0a1,1,0,0,0,1,1H11V23a1,1,0,0,0,1,1h0a1,1,0,0,0,1-1V13H23a1,1,0,0,0,1-1h0A1,1,0,0,0,23,11Z" fill="currentColor"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Long Break Duration -->
+            <div class="setting-row">
+                <label for="long-break-duration">Long Break</label>
+                <div class="stepper">
+                    <button type="button" aria-label="Decrease">
+                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <rect y="11" width="24" height="2" rx="1" fill="currentColor"/>
+                        </svg>
+                    </button>
+                    <input type="number" id="long-break-duration" name="long-break-duration" value="15" readonly>
+                    <button type="button" aria-label="Increase">
+                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M23,11H13V1a1,1,0,0,0-1-1h0a1,1,0,0,0-1,1V11H1a1,1,0,0,0-1,1H0a1,1,0,0,0,1,1H11V23a1,1,0,0,0,1,1h0a1,1,0,0,0,1-1V13H23a1,1,0,0,0,1-1h0A1,1,0,0,0,23,11Z" fill="currentColor"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            <hr>
+
+            <!-- Pomodoro Interval -->
+            <div class="setting-row">
+                <label for="pomodoro-interval">Pomodoro before long break</label>
+                <div class="stepper">
+                    <button type="button" aria-label="Decrease">
+                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <rect y="11" width="24" height="2" rx="1" fill="currentColor"/>
+                        </svg>
+                    </button>
+                    <input type="number" id="pomodoro-interval" name="pomodoro-interval" value="4" readonly>
+                    <button type="button" aria-label="Increase">
+                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M23,11H13V1a1,1,0,0,0-1-1h0a1,1,0,0,0-1,1V11H1a1,1,0,0,0-1,1H0a1,1,0,0,0,1,1H11V23a1,1,0,0,0,1,1h0a1,1,0,0,0,1-1V13H23a1,1,0,0,0,1-1h0A1,1,0,0,0,23,11Z" fill="currentColor"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Auto Start Focus -->
+            <div class="setting-row">
+                <label for="auto-start-focus">Auto-start focus</label>
+                <input type="checkbox" id="auto-start-focus" class="toggle-switch" checked>
+            </div>
+
+            <!-- Auto Start Break -->
+            <div class="setting-row">
+                <label for="auto-start-break">Auto-start break</label>
+                <input type="checkbox" id="auto-start-break" class="toggle-switch" checked>
+            </div>
+            <hr>
+
+            <!-- Sound Notification -->
+            <div class="setting-row">
+                <label for="sound-notification">Sound Notification</label>
+                <input type="checkbox" id="sound-notification" class="toggle-switch" checked>
+            </div>
+
+            <!-- Save and Reset Button -->
+            <div class="settings-action">
+                <button type="button" id="reset-settings">Reset</button>
+                <button type="button" id="save-settings">Save</button>
+            </div>
+        </div>
+
+        <!-- Add Task Modal -->
+        <div id="add-task-backdrop" hidden></div>
+        <div id="add-task-modal" hidden>
+            <div class="modal-header">
+                <h2 id="modal-title">New Task</h2>
+                <button type="button" id="close-add-task" aria-label="Close">
+                    <svg viewBox="0 0 78.667 78.67" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M55.182,24.972c-1.219-1.218-3.191-1.217-4.408,0L39.335,36.411L27.9,24.972
+		                    c-1.218-1.217-3.19-1.218-4.408,0c-1.217,1.217-1.217,3.19,0,4.408l11.436,11.439L23.492,52.253c-1.217,1.218-1.217,3.19,0,4.408
+		                    c0.608,0.608,1.406,0.912,2.204,0.912c0.797,0,1.595-0.304,2.204-0.912l11.435-11.435l11.431,11.434
+		                    c0.608,0.609,1.406,0.913,2.204,0.913s1.595-0.304,2.203-0.912c1.218-1.217,1.218-3.19,0.001-4.407L43.742,40.819l11.44-11.44
+		                    C56.399,28.163,56.399,26.189,55.182,24.972z" fill="currentColor"/>
+                        <path d="M39.34,0C17.648,0,0,17.648,0,39.34C0,61.027,17.648,78.67,39.34,78.67
+		                    c21.685,0,39.327-17.644,39.327-39.331C78.667,17.648,61.025,0,39.34,0z M39.34,72.438c-18.255,0-33.106-14.848-33.106-33.098
+		                    c0-18.255,14.852-33.106,33.106-33.106c18.249,0,33.094,14.852,33.094,33.106C72.434,57.59,57.588,72.438,39.34,72.438z" fill="currentColor"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Add Task Form -->
+            <form id="add-task-form">
+                <label for="task-title">Title</label>
+                <input type="text" id="task-title" placeholder="What needs to be done?" required>
+            
+                <div class="form-row">
+                    <!-- Priority Selector -->
+                    <div class="form-field">
+                        <label id="priority-label">Priority</label>
+                        <div class="custom-select" id="priority-select" data-selected="">
+                            <button type="button" class="custom-select-trigger" aria-labelledby="priority-label">
+                                <span id="priority-selected-text"></span>
+                                <svg class="select-arrow" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M6.41,9H17.59a1,1,0,0,1,.7,1.71l-5.58,5.58a1,1,0,0,1-1.42,0L5.71,10.71A1,1,0,0,1,6.41,9Z" fill="currentColor"/>
+                                </svg>
+                            </button>
+                            <ul class="custom-select-option" id="priority-option" hidden>
+                                <li data-value="high">
+                                    <svg viewBox="0 0 24 24" xmlns= "http://www.w3.org/2000/svg">
+                                        <path d="M13,6H11A2,2,0,0,0,9,8V24h6V8A2,2,0,0,0,13,6Z" fill="currentColor"/>
+                                        <path d="M22,0H20a2,2,0,0,0-2,2V24h6V2A2,2,0,0,0,22,0Z" fill="currentColor"/>
+                                        <path d="M4,12H2a2,2,0,0,0-2,2V24H6V14A2,2,0,0,0,4,12Z" fill="currentColor"/>
+                                    </svg>
+                                    <span>High</span>
+                                    <img src="assets/icons/check.svg" alt="" class="check-icon">
+                                </li>
+                                <li data-value="medium">
+                                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M13,6H11A2,2,0,0,0,9,8V24h6V8A2,2,0,0,0,13,6Z" fill="currentColor"/>
+                                        <path d="M22,0H20a2,2,0,0,0-2,2V24h6V2A2,2,0,0,0,22,0Zm0,22H20V2h2Z" fill="currentColor"/>
+                                        <path d="M4,12H2a2,2,0,0,0-2,2V24H6V14A2,2,0,0,0,4,12Z" fill="currentColor"/>
+                                    </svg>
+                                    <span>Medium</span>
+                                    <img src="assets/icons/check.svg" alt="" class="check-icon">
+                                </li>
+                                <li data-value="low">
+                                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M13,6H11A2,2,0,0,0,9,8V24h6V8A2,2,0,0,0,13,6Zm0,16H11V8h2Z" fill="currentColor"/>
+                                        <path d="M22,0H20a2,2,0,0,0-2,2V24h6V2A2,2,0,0,0,22,0Zm0,22H20V2h2Z" fill="currentColor"/>
+                                        <path d="M4,12H2a2,2,0,0,0-2,2V24H6V14A2,2,0,0,0,4,12Z" fill="currentColor"/>
+                                    </svg>
+                                    <span>Low</span>
+                                    <img src="assets/icons/check.svg" alt="" class="check-icon">
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Due Date Selector -->
+                    <div class="form-field">
+                        <label for="task-deadline">Due date</label>
+                        <input type="date" id="task-deadline">
+                    </div>
+                </div>
+
+                <button type="submit" id="submit-add-task">Add Task</button>
+            </form>
+        </div>
+
+        <main>
+            <!-- MODE: Focus, Short Break, Long Break -->
+            <div class="mode-selector">
+                <button>Focus</button>
+                <button>Short Break</button>
+                <button>Long Break</button>
+            </div>
+
+            <!-- Display Timer -->
+            <div class="timer-display">
+                <span>25:00</span>
+            </div>
+
+            <!-- Notification -->
+            <div id="notification-popup" hidden>
+                <button type="button" id="close-notification" aria-label="Close notification">
+                    <svg viewBox="0 0 78.667 78.67" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M55.182,24.972c-1.219-1.218-3.191-1.217-4.408,0L39.335,36.411L27.9,24.972
+                            c-1.218-1.217-3.19-1.218-4.408,0c-1.217,1.217-1.217,3.19,0,4.408l11.436,11.439L23.492,52.253c-1.217,1.218-1.217,3.19,0,4.408
+                            c0.608,0.608,1.406,0.912,2.204,0.912c0.797,0,1.595-0.304,2.204-0.912l11.435-11.435l11.431,11.434
+                            c0.608,0.609,1.406,0.913,2.204,0.913s1.595-0.304,2.203-0.912c1.218-1.217,1.218-3.19,0.001-4.407L43.742,40.819l11.44-11.44
+                            C56.399,28.163,56.399,26.189,55.182,24.972z" fill="currentColor"/>
+                        <path d="M39.34,0C17.648,0,0,17.648,0,39.34C0,61.027,17.648,78.67,39.34,78.67
+                            c21.685,0,39.327-17.644,39.327-39.331C78.667,17.648,61.025,0,39.34,0z M39.34,72.438c-18.255,0-33.106-14.848-33.106-33.098
+                            c0-18.255,14.852-33.106,33.106-33.106c18.249,0,33.094,14.852,33.094,33.106C72.434,57.59,57.588,72.438,39.34,72.438z" fill="currentColor"/>
+                    </svg>
+                </button>
+                <div class="notification-icon" id="notification-icon">
+                    <!-- Icon notification -->
+                </div>
+                <div class="notification-body">
+                    <p class="notification-title" id="notification-title">Session done.<br>Keep the good work!</p>
+                    <p class="notification-quote" id="notification-quote">— A person will have nothing except what they strive for.</p>
+                </div>
+            </div>
+
+            <!-- Control Buttons -->
+            <div class="control-buttons">
+                <!-- Focus Control Button -->
+                <button type="button" id="primary-control-btn">
+                    <span id="primary-control-icon">
+                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M20.494,7.968l-9.54-7A5,5,0,0,0,3,5V19a5,5,0,0,0,7.957,4.031l9.54-7a5,5,0,0,0,0-8.064Zm-1.184,6.45-9.54,7A3,3,0,0,1,5,19V5A2.948,2.948,0,0,1,6.641,2.328,3.018,3.018,0,0,1,8.006,2a2.97,2.97,0,0,1,1.764.589l9.54,7a3,3,0,0,1,0,4.836Z" fill="currentColor"/>
+                        </svg>
+                    </span>
+                    <span id="primary-control-text">Start</span>
+                </button>
+
+                <!-- Reset Buttons -->
+                <button>
+                    <svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M489.797,256c-10.791-0.141-19.924,7.939-21.099,18.667c-9.959,117.754-113.491,205.138-231.245,195.179   S32.315,356.354,42.275,238.6S155.766,33.462,273.52,43.421c50.983,4.312,98.733,26.75,134.592,63.245h-66.603   c-11.782,0-21.333,9.551-21.333,21.333s9.551,21.333,21.333,21.333h88.384c21.874-0.012,39.604-17.742,39.616-39.616V21.333   C469.509,9.551,459.958,0,448.176,0c-11.782,0-21.333,9.551-21.333,21.333v44.331C321.548-28.425,159.915-19.341,65.826,85.954   s-85.005,266.927,20.29,361.016s266.927,85.005,361.016-20.29c36.575-40.931,59.007-92.547,63.977-147.214   c1.096-11.814-7.593-22.279-19.407-23.375C491.069,256.033,490.434,256.002,489.797,256z" fill="currentColor"/>
+                    </svg>
+                    Reset
+                </button>
+
+                <!-- Restart Button -->
+                <button>
+                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12,2a10.032,10.032,0,0,1,7.122,3H16a1,1,0,0,0-1,1h0a1,1,0,0,0,1,1h4.143A1.858,1.858,0,0,0,22,5.143V1a1,1,0,0,0-1-1h0a1,1,0,0,0-1,1V3.078A11.981,11.981,0,0,0,.05,10.9a1.007,1.007,0,0,0,1,1.1h0a.982.982,0,0,0,.989-.878A10.014,10.014,0,0,1,12,2Z" fill="currentColor"/><path d="M22.951,12a.982.982,0,0,0-.989.878A9.986,9.986,0,0,1,4.878,19H8a1,1,0,0,0,1-1H9a1,1,0,0,0-1-1H3.857A1.856,1.856,0,0,0,2,18.857V23a1,1,0,0,0,1,1H3a1,1,0,0,0,1-1V20.922A11.981,11.981,0,0,0,23.95,13.1a1.007,1.007,0,0,0-1-1.1Z" fill="currentColor"/></svg>
+                    Restart
+                </button>
+            </div>
+
+            <!-- SECTION: Tasks -->
+            <section>
+                <div class="task-header">
+                    <h2>Tasks</h2>
+                    <div class="task-header-actions">
+                        <button type="button" id="add-task-trigger">
+                            <span>
+                                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M23,11H13V1a1,1,0,0,0-1-1h0a1,1,0,0,0-1,1V11H1a1,1,0,0,0-1,1H0a1,1,0,0,0,1,1H11V23a1,1,0,0,0,1,1h0a1,1,0,0,0,1-1V13H23a1,1,0,0,0,1-1h0A1,1,0,0,0,23,11Z" fill="currentColor"/>
+                                </svg>
+                                Add Task
+                            </span>
+                        </button>
+
+                        <!-- Filter Button -->
+                        <div class="filter-wrapper">
+                            <button type="button" id="filter-trigger" aria-label="Filter tugas">
+                                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M1,4.75H3.736a3.728,3.728,0,0,0,7.195,0H23a1,1,0,0,0,0-2H10.931a3.728,3.728,0,0,0-7.195,0H1a1,1,0,0,0,0,2ZM7.333,2a1.75,1.75,0,1,1-1.75,1.75A1.752,1.752,0,0,1,7.333,2Z" fill="currentColor"/>
+                                    <path d="M23,11H20.264a3.727,3.727,0,0,0-7.194,0H1a1,1,0,0,0,0,2H13.07a3.727,3.727,0,0,0,7.194,0H23a1,1,0,0,0,0-2Zm-6.333,2.75A1.75,1.75,0,1,1,18.417,12,1.752,1.752,0,0,1,16.667,13.75Z" fill="currentColor"/>
+                                    <path d="M23,19.25H10.931a3.728,3.728,0,0,0-7.195,0H1a1,1,0,0,0,0,2H3.736a3.728,3.728,0,0,0,7.195,0H23a1,1,0,0,0,0-2ZM7.333,22a1.75,1.75,0,1,1,1.75-1.75A1.753,1.753,0,0,1,7.333,22Z" fill="currentColor"/>
+                                </svg>
+                                <span id="filter-count" class="filter-count-badge" hidden>0</span>
+                            </button>
+
+                            <div id="filter-panel" hidden>
+                                <!-- Priority Filters -->
+                                <fieldset class="filter-group">
+                                    <legend>Priority</legend>
+                                    <button type="button" class="filter-chip" data-filter-type="priority" data-value="high" aria-pressed="false">High</button>
+                                    <button type="button" class="filter-chip" data-filter-type="priority" data-value="medium" aria-pressed="false">Medium</button>
+                                    <button type="button" class="filter-chip" data-filter-type="priority" data-value="low" aria-pressed="false">Low</button>
+                                </fieldset>
+
+                                <!-- Due Date Filters -->
+                                <fieldset class="filter-group">
+                                    <legend>Due Date</legend>
+                                    <button type="button" class="filter-chip" data-filter-type="duedate" data-value="today" aria-pressed="false">Today</button>
+                                    <button type="button" class="filter-chip" data-filter-type="duedate" data-value="scheduled" aria-pressed="false">Scheduled</button>
+                                    <button type="button" class="filter-chip" data-filter-type="duedate" data-value="overdue" aria-pressed="false">Overdue</button>
+                                </fieldset>
+
+                                <!-- Status Filters -->
+                                <fieldset class="filter-group">
+                                    <legend>Status</legend>
+                                    <button type="button" class="filter-chip" data-filter-type="status" data-value="all" aria-pressed="false">All</button>
+                                    <button type="button" class="filter-chip" data-filter-type="status" data-value="completed" aria-pressed="false">Completed</button>
+                                    <button type="button" class="filter-chip" data-filter-type="status" data-value="active" aria-pressed="false">Active</button>
+                                </fieldset>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="active-filters" hidden>
+                    <button type="button" id="clear-filters">Clear</button>
+                </div>
+
+                <!-- Task List -->
+                <p id="empty-state" hidden>No tasks yet — add new one to stay focused.</p>
+                <ul id="task-list"></ul>
+            </section>
+        </main>
+        <script src="js/timer.js"></script>
+        <script src="js/todo.js"></script>
+        <script src="js/ui.js"></script>
+        <script src="js/app.js"></script>
+    </body>
+</html>
+
+
+     

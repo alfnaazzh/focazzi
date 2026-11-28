@@ -1,0 +1,14 @@
+:root {
+  --color-primary: #484C7F;
+  --color-accent: #AC8DAF;
+  --color-card: #DDB6C6;
+  --color-bg: #F7EEEE;
+
+  --color-priority-high: #AF51B8;
+  --color-priority-medium: #F968A4;
+  --color-priority-low: #5B67FE;
+
+  --color-modal-bg: #F7EEEE;
+
+  --color-button-bg: #ede0ee;
+}
