@@ -30,7 +30,7 @@ function renderTimer() {
         ? formatStopwatch(getStopwatchElapsed())
         : formatTime(timerState.secondsRemaining);
 
-    // Format jam (1:02:05) lebih panjang, jadi hurufnya dikecilkan lewat CSS
+    // Format jam (1:02:05) 
     document.querySelector(".timer-display").classList.toggle("is-long", timerDisplayEl.textContent.length > 5);
 
     renderSessionTracker();
@@ -158,8 +158,6 @@ function updateTaskButtons() {
 function updateModeButtons() {
     const modeButtons = document.querySelectorAll("[data-mode]");
 
-    // Saat timer berjalan (atau ada sesi stopwatch), kartu sudah menulis mode-nya,
-    // jadi menu di atas tidak perlu diberi warna. Warna hanya muncul saat diam/dijeda.
     const busy = timerState.isRunning || stopwatchState.taskId !== null;
 
     modeButtons.forEach((button) => {
@@ -226,9 +224,13 @@ function renderTodo() {
 
   if (visibleTodos.length === 0) {
     emptyState.hidden = false;
-    emptyState.textContent = todoList.length === 0
-      ? "No tasks yet — add new one to stay focused."
-      : "No tasks match your filters.";
+    if (todoList.length === 0) {
+      emptyState.textContent = "No tasks yet — add new one to stay focused.";
+    } else if (countActiveFilters() === 0) {
+      emptyState.textContent = "No active tasks — finished ones are under the Completed filter.";
+    } else {
+      emptyState.textContent = "No tasks match your filters.";
+    }
   } else {
     emptyState.hidden = true;
   }
@@ -315,7 +317,6 @@ let notificationTimeoutId = null;
 
 function playNotificationSound() {
   notificationSound.currentTime = 0;
-  // play() mengembalikan Promise; browser bisa menolak (mis. belum ada interaksi)
   notificationSound.play().catch(function (error) {
     console.warn("Suara notifikasi tidak bisa diputar:", error);
   });

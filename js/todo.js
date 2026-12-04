@@ -12,6 +12,7 @@ function addTodo(text, priority, deadline) {
         deadline: deadline || "",
         timeSpent: 0,
         completed: false,
+        completedAt: null, // kapan dicentang selesai (ms), null kalau belum selesai
         createdAt: Date.now()
     };
 
@@ -30,6 +31,35 @@ function toggleTodo(id) {
     }
 
     task.completed = !task.completed;
+    task.completedAt = task.completed ? Date.now() : null;
+}
+
+// ---------- Tugas selesai: disembunyikan setelah 1 hari ----------
+// Datanya TIDAK dihapus (waktu fokusnya tetap aman). Tugas selesai yang sudah
+// lebih dari 1 hari hanya muncul kalau filter status "Completed" dipilih.
+
+const COMPLETED_VISIBLE_MS = 24 * 60 * 60 * 1000;
+
+function isHiddenCompleted(task) {
+    return Boolean(task.completed && task.completedAt) &&
+        Date.now() - task.completedAt > COMPLETED_VISIBLE_MS;
+}
+
+function normalizeTodos() {
+    let changed = false;
+
+    todoList.forEach(function (task) {
+        if (task.completed && !task.completedAt) {
+            task.completedAt = Date.now();
+            changed = true;
+        }
+        if (!task.completed && task.completedAt) {
+            task.completedAt = null;
+            changed = true;
+        }
+    });
+
+    return changed;
 }
 
 function deleteTodo(id) {
@@ -91,6 +121,9 @@ function matchesDueDate(task, value) {
 }
 
 function matchesFilter(task) {
+    // Selesai > 1 hari: hanya terlihat lewat filter status "Completed"
+    if (isHiddenCompleted(task) && filterState.status[0] !== "completed") return false;
+
     if (filterState.priority.length > 0) {
         if (!filterState.priority.includes(task.priority.toLowerCase())) return false;
     }

@@ -290,6 +290,7 @@ timerCallbacks.onFocusComplete = function (taskId, seconds) {
   renderTodo();
 };
 
+// Sesi habis sendiri -> bunyi (kalau diaktifkan) + popup
 timerCallbacks.onSessionEnd = function (endedMode) {
   if (endedMode === "focus") {
     recordFocusSession();
@@ -432,7 +433,13 @@ taskList.addEventListener("click", function (event) {
 });
 
 todoList = loadTodos();
+if (normalizeTodos()) saveTodos(todoList); // data lama: simpan completedAt-nya sekali
 renderTodo();
+
+// Kembali ke tab ini setelah lama: tugas yang sudah lewat 1 hari ikut disembunyikan
+document.addEventListener("visibilitychange", function () {
+  if (!document.hidden) renderTodo();
+});
 
 // ---------- Filter ----------
 
