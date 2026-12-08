@@ -234,6 +234,7 @@ function stopStopwatch() {
 const statsState = {
     sessionsCompletedToday: 0,
     lastSessionDate: "",
+    history: {}, // { "YYYY-MM-DD": { sessions, focusMinutes } }
 };
 
 function getSessionsToday() {
@@ -248,6 +249,13 @@ function recordFocusSession() {
         statsState.sessionsCompletedToday = 0;
     }
     statsState.sessionsCompletedToday += 1;
+
+    // Riwayat per hari, bahan untuk grafik Productivity Stats
+    if (!statsState.history[today]) {
+        statsState.history[today] = { sessions: 0, focusMinutes: 0 };
+    }
+    statsState.history[today].sessions += 1;
+    statsState.history[today].focusMinutes += timerState.focusDuration;
 }
 
 // Berapa titik yang terisi pada siklus saat ini (0 sampai pomodoroInterval)

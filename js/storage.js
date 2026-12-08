@@ -65,14 +65,29 @@ function saveTodos(todos) {
 const DEFAULT_STATS = {
     sessionsCompletedToday: 0,
     lastSessionDate: "", // YYYY-MM-DD, tanggal sesi fokus terakhir selesai
+    history: {},         // { "YYYY-MM-DD": { sessions, focusMinutes } }, riwayat per hari
 };
 
 function loadStats() {
     const saved = readStorage(STORAGE_KEYS.stats, {});
-    return {
+    const history = saved.history;
+
+    const stats = {
         sessionsCompletedToday: Number(saved.sessionsCompletedToday) || 0,
         lastSessionDate: typeof saved.lastSessionDate === "string" ? saved.lastSessionDate : "",
+        // Data lama belum punya history, jadi pakai objek kosong
+        history: history && typeof history === "object" && !Array.isArray(history) ? history : {},
     };
+
+    // Migrasi: sesi hari terakhir dari data lama dimasukkan ke history (sekali saja)
+    if (stats.lastSessionDate && !stats.history[stats.lastSessionDate]) {
+        stats.history[stats.lastSessionDate] = {
+            sessions: stats.sessionsCompletedToday,
+            focusMinutes: 0, // data lama tidak mencatat menit
+        };
+    }
+
+    return stats;
 }
 
 function saveStats(stats) {
