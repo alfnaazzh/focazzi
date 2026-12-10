@@ -87,6 +87,7 @@ function fillSettingsForm(settings) {
 // Muat pengaturan tersimpan sebelum timer pertama kali digambar
 applySettingsToState(loadSettings());
 Object.assign(statsState, loadStats());
+Object.assign(prayerState, loadPrayers());
 timerState.secondsRemaining = timerState.focusDuration * 60;
 fillSettingsForm(getSettingsFromState());
 
@@ -114,6 +115,12 @@ settingsTrigger.addEventListener("click", openSettings);
 closeSettingsBtn.addEventListener("click", closeSettings);
 
 settingsBackdrop.addEventListener("click", closeSettings);
+
+document.querySelectorAll(".stats-range button").forEach(function (button) {
+    button.addEventListener("click", function () {
+        setStatsRange(Number(button.dataset.range));
+    });
+});
 
 const stepperConfig = {
     "focus-duration": {step: 5, min: 5, max: 300},
@@ -439,6 +446,37 @@ renderTodo();
 // Kembali ke tab ini setelah lama: tugas yang sudah lewat 1 hari ikut disembunyikan
 document.addEventListener("visibilitychange", function () {
   if (!document.hidden) renderTodo();
+});
+
+// ---------- Menu ----------
+
+document.querySelectorAll(".nav-item").forEach(function (button) {
+  button.addEventListener("click", function () {
+    showView(button.dataset.view);
+  });
+});
+
+document.getElementById("nav-toggle").addEventListener("click", function () {
+  const expanded = document.getElementById("main-nav").classList.toggle("expanded");
+  this.setAttribute("aria-expanded", String(expanded));
+});
+
+// ---------- Prayer tracker ----------
+
+document.getElementById("prayer-list").addEventListener("click", function (event) {
+  const item = event.target.closest(".prayer-item");
+  if (!item) return;
+
+  togglePrayer(prayerViewDate, item.dataset.prayer);
+  renderPrayer();
+});
+
+document.getElementById("prayer-prev").addEventListener("click", function () {
+  shiftPrayerDate(-1);
+});
+
+document.getElementById("prayer-next").addEventListener("click", function () {
+  shiftPrayerDate(1);
 });
 
 // ---------- Filter ----------

@@ -2,6 +2,7 @@ const STORAGE_KEYS = {
     settings: "focazzi_settings",
     todos: "focazzi_todos",
     stats: "focazzi_stats",
+    prayers: "focazzi_prayers",
 };
 
 const LEGACY_STORAGE_KEYS = {
@@ -111,4 +112,23 @@ function loadStats() {
 
 function saveStats(stats) {
     writeStorage(STORAGE_KEYS.stats, stats);
+}
+
+// ---------- Prayer tracker ----------
+
+function loadPrayers() {
+    const saved = readStorage(STORAGE_KEYS.prayers, {});
+    const prayers = {};
+
+    if (saved && typeof saved === "object" && !Array.isArray(saved)) {
+        Object.keys(saved).forEach(function (date) {
+            if (Array.isArray(saved[date])) prayers[date] = saved[date];
+        });
+    }
+
+    return prayers;
+}
+
+function savePrayers(prayers) {
+    writeStorage(STORAGE_KEYS.prayers, prayers);
 }

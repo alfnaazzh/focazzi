@@ -60,6 +60,202 @@ function renderFocusToday() {
     if (textEl.textContent !== text) textEl.textContent = text;
 }
 
+function showView(name) {
+    document.querySelectorAll(".view").forEach(function (view) {
+        view.hidden = view.id !== "view-" + name;
+    });
+
+    document.querySelectorAll(".nav-item").forEach(function (button) {
+        const active = button.dataset.view === name;
+        button.classList.toggle("active", active);
+        if (active) {
+            button.setAttribute("aria-current", "page");
+        } else {
+            button.removeAttribute("aria-current");
+        }
+    });
+
+    if (name === "stats") setStatsRange(1);
+    if (name === "prayer") {
+        prayerViewDate = getTodayString();
+        renderPrayer();
+    }
+}
+
+let statsRange = 1;
+
+function setStatsRange(range) {
+    statsRange = range;
+    renderStats();
+}
+
+function renderStats() {
+    const days = getLastDays(statsRange);
+    const summary = getStatsSummary(days);
+    const streak = getStreak();
+
+    document.querySelectorAll(".stats-range button").forEach(function (button) {
+        const active = Number(button.dataset.range) === statsRange;
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-pressed", String(active));
+    });
+
+    document.getElementById("stats-total-sessions").textContent = summary.totalSessions;
+    document.getElementById("stats-total-time").textContent = formatFocusMinutes(summary.totalMinutes);
+    document.getElementById("stats-average").textContent = formatFocusMinutes(summary.averageMinutes);
+    document.getElementById("stats-streak").textContent = streak + (streak === 1 ? " day" : " days");
+
+    document.getElementById("stats-average-row").hidden = statsRange === 1;
+    const isEmpty = summary.totalSessions === 0;
+    document.getElementById("stats-empty").hidden = statsRange === 1 || !isEmpty;
+    document.getElementById("stats-chart-section").hidden = statsRange === 1 || isEmpty;
+    if (statsRange > 1 && !isEmpty) renderStatsChart(days);
+}
+
+function renderStatsChart(days) {
+    const chartEl = document.getElementById("stats-chart");
+    const captionEl = document.getElementById("stats-chart-caption");
+    const maxMinutes = Math.max.apply(null, days.map(function (day) { return day.focusMinutes; }));
+    const today = getTodayString();
+
+    chartEl.innerHTML = "";
+    chartEl.classList.toggle("dense", days.length > 7);
+
+    days.forEach(function (day, index) {
+        const date = parseDateString(day.date);
+
+        const column = document.createElement("div");
+        column.className = "stats-bar-col";
+        column.title = date.toLocaleDateString("en-US", { weekday: "short", day: "numeric", month: "short" })
+            + ": " + day.sessions + " sessions, " + formatFocusMinutes(day.focusMinutes);
+
+        const wrap = document.createElement("div");
+        wrap.className = "stats-bar-wrap";
+
+        const bar = document.createElement("div");
+        bar.className = "stats-bar";
+        if (day.date === today) bar.classList.add("today");
+        if (day.focusMinutes === 0) bar.classList.add("empty");
+        bar.style.height = maxMinutes ? (day.focusMinutes / maxMinutes * 100) + "%" : "0%";
+        wrap.appendChild(bar);
+
+        const label = document.createElement("div");
+        label.className = "stats-bar-label";
+        if (days.length <= 7) {
+            label.textContent = date.toLocaleDateString("en-US", { weekday: "short" });
+        } else if ((days.length - 1 - index) % 5 === 0) {
+            label.textContent = date.getDate();
+        }
+
+        column.appendChild(wrap);
+        column.appendChild(label);
+        chartEl.appendChild(column);
+    });
+
+    captionEl.textContent = maxMinutes
+        ? "Focus time per day · peak " + formatFocusMinutes(maxMinutes)
+        : "Focus time per day";
+}
+
+let prayerViewDate = "";
+
+const PRAYER_CHECK_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>';
+
+function shiftPrayerDate(delta) {
+    const date = parseDateString(prayerViewDate);
+    date.setDate(date.getDate() + delta);
+
+    const next = getDateString(date);
+    if (next > getTodayString()) return;
+
+    prayerViewDate = next;
+    renderPrayer();
+}
+
+function renderPrayer() {
+    const today = getTodayString();
+    if (!prayerViewDate) prayerViewDate = today;
+
+    const viewDate = parseDateString(prayerViewDate);
+    const yesterday = parseDateString(today);
+    yesterday.setDate(yesterday.getDate() - 1);
+    const done = getPrayersDone(prayerViewDate);
+
+    let title = viewDate.toLocaleDateString("en-US", { weekday: "long" });
+    if (prayerViewDate === today) title = "Today";
+    if (prayerViewDate === getDateString(yesterday)) title = "Yesterday";
+
+    document.getElementById("prayer-date-title").textContent = title;
+    document.getElementById("prayer-date-sub").textContent =
+        viewDate.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
+    document.getElementById("prayer-next").disabled = prayerViewDate >= today;
+
+    document.getElementById("prayer-progress-text").textContent = done.length + " / " + PRAYERS.length + " prayers";
+    document.getElementById("prayer-progress-fill").style.width = (done.length / PRAYERS.length * 100) + "%";
+
+    const listEl = document.getElementById("prayer-list");
+    listEl.innerHTML = "";
+    PRAYERS.forEach(function (prayer) {
+        const isDone = done.indexOf(prayer.id) !== -1;
+
+        const item = document.createElement("button");
+        item.type = "button";
+        item.className = "prayer-item" + (isDone ? " done" : "");
+        item.dataset.prayer = prayer.id;
+        item.setAttribute("aria-pressed", String(isDone));
+
+        const name = document.createElement("span");
+        name.textContent = prayer.name;
+
+        const check = document.createElement("span");
+        check.className = "prayer-check";
+        check.innerHTML = PRAYER_CHECK_ICON;
+
+        item.appendChild(name);
+        item.appendChild(check);
+        listEl.appendChild(item);
+    });
+
+    renderPrayerWeek();
+}
+
+function renderPrayerWeek() {
+    const week = getPrayerWeek();
+    const weekEl = document.getElementById("prayer-week");
+    const today = getTodayString();
+    let total = 0;
+
+    weekEl.innerHTML = "";
+    weekEl.appendChild(document.createElement("div"));
+
+    week.forEach(function (day) {
+        const label = document.createElement("div");
+        label.className = "prayer-week-day" + (day.date === today ? " today" : "");
+        label.textContent = parseDateString(day.date).toLocaleDateString("en-US", { weekday: "short" });
+        weekEl.appendChild(label);
+        total += day.done.length;
+    });
+
+    PRAYERS.forEach(function (prayer) {
+        const name = document.createElement("div");
+        name.className = "prayer-week-name";
+        name.textContent = prayer.name;
+        weekEl.appendChild(name);
+
+        week.forEach(function (day) {
+            const dot = document.createElement("div");
+            dot.className = "prayer-dot" + (day.done.indexOf(prayer.id) !== -1 ? " done" : "");
+            dot.title = prayer.name + ", " + parseDateString(day.date)
+                .toLocaleDateString("en-US", { weekday: "short", day: "numeric", month: "short" });
+            weekEl.appendChild(dot);
+        });
+    });
+
+    const streak = getPrayerStreak();
+    document.getElementById("prayer-streak").textContent = streak + (streak === 1 ? " day" : " days");
+    document.getElementById("prayer-week-total").textContent = total + " / " + (PRAYERS.length * week.length);
+}
+
 // Baris kecil di bawah tombol kontrol: titik progres siklus + total sesi hari ini
 let sessionTrackerKey = "";
 

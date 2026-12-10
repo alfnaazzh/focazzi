@@ -6,6 +6,11 @@ function getDateString(date) {
     return date.getFullYear() + "-" + month + "-" + day;
 }
 
+function parseDateString(dateString) {
+    const parts = dateString.split("-").map(Number);
+    return new Date(parts[0], parts[1] - 1, parts[2]);
+}
+
 // Data per hari untuk n hari terakhir (termasuk hari ini), urut dari yang terlama
 function getLastDays(n) {
     const now = new Date();
