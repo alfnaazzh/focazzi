@@ -117,7 +117,7 @@ function getAllocation(days) {
             add(item.taskId, task?.text || item.name, item.seconds);
             attributed += item.seconds;
         }
-        add("legacy", "Earlier focus", dayFocusSeconds(entry) - attributed);
+        add("legacy", "Study", dayFocusSeconds(entry) - attributed);
     }
     return [...buckets.values()].sort((a, b) => b.seconds - a.seconds);
 }
