@@ -4,7 +4,7 @@ A Pomodoro timer and to-do list in one page, so you can focus on a task and see 
 
 Built with plain HTML, CSS and JavaScript (no framework, no build step). All data stays in your browser.
 
-Open `index.html` in a browser, or serve the folder with a static web server. To keep existing browser data, update the files at the same site and path.
+Open `index.html` or https://focazzi.netlify.app/ in a browser, or serve the folder with a static web server. To keep existing browser data, update the files at the same site and path.
 
 ## Features
 
