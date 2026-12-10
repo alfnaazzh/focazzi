@@ -1,7 +1,13 @@
 const STORAGE_KEYS = {
+    settings: "focazzi_settings",
+    todos: "focazzi_todos",
+    stats: "focazzi_stats",
+};
+
+const LEGACY_STORAGE_KEYS = {
     settings: "aziva_settings",
     todos: "aziva_todos",
-    stats: "aziva_stats", // disiapkan untuk v2
+    stats: "aziva_stats",
 };
 
 const DEFAULT_SETTINGS = {
@@ -36,6 +42,21 @@ function writeStorage(key, value) {
     }
 }
 
+function migrateLegacyKeys() {
+    try {
+        Object.keys(LEGACY_STORAGE_KEYS).forEach(function (name) {
+            const oldValue = localStorage.getItem(LEGACY_STORAGE_KEYS[name]);
+            if (oldValue !== null && localStorage.getItem(STORAGE_KEYS[name]) === null) {
+                localStorage.setItem(STORAGE_KEYS[name], oldValue);
+            }
+        });
+    } catch (error) {
+        console.warn("Gagal memindahkan data lama:", error);
+    }
+}
+
+migrateLegacyKeys();
+
 // ---------- Settings ----------
 
 function loadSettings() {
@@ -65,7 +86,7 @@ function saveTodos(todos) {
 const DEFAULT_STATS = {
     sessionsCompletedToday: 0,
     lastSessionDate: "", // YYYY-MM-DD, tanggal sesi fokus terakhir selesai
-    history: {},         // { "YYYY-MM-DD": { sessions, focusMinutes } }, riwayat per hari
+    history: {},         // { "YYYY-MM-DD": { sessions, focusMinutes } }
 };
 
 function loadStats() {
@@ -75,15 +96,13 @@ function loadStats() {
     const stats = {
         sessionsCompletedToday: Number(saved.sessionsCompletedToday) || 0,
         lastSessionDate: typeof saved.lastSessionDate === "string" ? saved.lastSessionDate : "",
-        // Data lama belum punya history, jadi pakai objek kosong
         history: history && typeof history === "object" && !Array.isArray(history) ? history : {},
     };
 
-    // Migrasi: sesi hari terakhir dari data lama dimasukkan ke history (sekali saja)
     if (stats.lastSessionDate && !stats.history[stats.lastSessionDate]) {
         stats.history[stats.lastSessionDate] = {
             sessions: stats.sessionsCompletedToday,
-            focusMinutes: 0, // data lama tidak mencatat menit
+            focusMinutes: 0,
         };
     }
 

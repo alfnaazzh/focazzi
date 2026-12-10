@@ -34,9 +34,30 @@ function renderTimer() {
     document.querySelector(".timer-display").classList.toggle("is-long", timerDisplayEl.textContent.length > 5);
 
     renderSessionTracker();
+    renderFocusToday();
 
     updateDocumentTitle();
     updateModeLabel();
+}
+
+function getFocusMinutesToday() {
+    const entry = statsState.history[getTodayString()];
+    return entry ? entry.focusMinutes : 0;
+}
+
+function formatFocusMinutes(totalMinutes) {
+    const hours = Math.floor(totalMinutes / 60);
+    const minutes = totalMinutes % 60;
+    if (hours === 0) return minutes + "m";
+    return hours + "h " + minutes + "m";
+}
+
+function renderFocusToday() {
+    const textEl = document.getElementById("focus-today-text");
+    if (!textEl) return;
+
+    const text = "Today " + formatFocusMinutes(getFocusMinutesToday());
+    if (textEl.textContent !== text) textEl.textContent = text;
 }
 
 // Baris kecil di bawah tombol kontrol: titik progres siklus + total sesi hari ini

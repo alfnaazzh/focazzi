@@ -234,7 +234,7 @@ function stopStopwatch() {
 const statsState = {
     sessionsCompletedToday: 0,
     lastSessionDate: "",
-    history: {}, // { "YYYY-MM-DD": { sessions, focusMinutes } }
+    history: {},
 };
 
 function getSessionsToday() {
@@ -250,7 +250,6 @@ function recordFocusSession() {
     }
     statsState.sessionsCompletedToday += 1;
 
-    // Riwayat per hari, bahan untuk grafik Productivity Stats
     if (!statsState.history[today]) {
         statsState.history[today] = { sessions: 0, focusMinutes: 0 };
     }
