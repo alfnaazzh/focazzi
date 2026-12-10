@@ -292,19 +292,16 @@ addTaskForm.addEventListener("submit", function (event) {
 
 // Timer berhenti -> sesi fokus selesai penuh -> waktunya dicatat ke tugas
 timerCallbacks.onFocusComplete = function (taskId, seconds) {
-  addTimeSpent(taskId, seconds);
-  saveTodos(todoList);
-  renderTodo();
+  if (taskId && seconds > 0) {
+    addTimeSpent(taskId, seconds);
+    saveTodos(todoList);
+    renderTodo();
+  }
+  recordFocusTime(taskId, seconds, true);
 };
 
 // Sesi habis sendiri -> bunyi (kalau diaktifkan) + popup
 timerCallbacks.onSessionEnd = function (endedMode) {
-  if (endedMode === "focus") {
-    recordFocusSession();
-    saveStats(statsState);
-    renderSessionTracker();
-  }
-
   if (timerState.soundNotification) {
     playNotificationSound();
   }
@@ -323,6 +320,7 @@ function finishStopwatch() {
   if (result.seconds > 0) {
     addTimeSpent(result.taskId, result.seconds);
     saveTodos(todoList);
+    recordFocusTime(result.taskId, result.seconds);
   }
   renderTodo();
   renderTimer();         // kartu kembali menampilkan timer Pomodoro
@@ -408,6 +406,10 @@ taskList.addEventListener("click", function (event) {
     toggleTodo(taskId);
     const toggled = todoList.find(function (t) { return t.id === taskId; });
     if (toggled && toggled.completed) {
+      if (timerState.activeTaskId === taskId && timerState.sessionElapsed > 0) {
+        addTimeSpent(taskId, timerState.sessionElapsed);
+        recordFocusTime(taskId, timerState.sessionElapsed);
+      }
       releaseTask(taskId);
       if (stopwatchState.taskId === taskId) finishStopwatch(); // tugas selesai: waktunya tetap disimpan
     }
@@ -529,6 +531,53 @@ const modeButtons = document.querySelectorAll("[data-mode]");
 modeButtons.forEach((button) => {
     button.addEventListener("click", () => {
         finishStopwatch(); // pindah mode = stopwatch berhenti dan tersimpan
+        timerState.activeTaskId = null;
         switchMode(button.dataset.mode);
     });
+});
+
+// Follow the new local date when the user was viewing today.
+let lastLocalDate = getTodayString();
+function refreshLocalDate() {
+    const today = getTodayString();
+    if (today === lastLocalDate) return;
+    if (!document.getElementById("view-prayer").hidden) {
+        if (prayerViewDate === lastLocalDate) prayerViewDate = today;
+        else renderReadingGrid(readStorage(STORAGE_KEYS.worship, {}));
+        renderPrayer();
+    }
+    if (!document.getElementById("view-cycle").hidden) {
+        openCycle(cycleDate === lastLocalDate ? today : cycleDate);
+    }
+    if (!document.getElementById("view-stats").hidden) renderStats();
+    renderTimer();
+    lastLocalDate = today;
+}
+
+function scheduleNextDay() {
+    const now = new Date();
+    const nextDay = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+    setTimeout(() => {
+        refreshLocalDate();
+        scheduleNextDay();
+    }, nextDay - now);
+}
+
+scheduleNextDay();
+window.addEventListener("focus", refreshLocalDate);
+window.addEventListener("storage", event => {
+    if (event.key === STORAGE_KEYS.periods) {
+        periodDays = loadPeriodDays();
+        if (!document.getElementById("view-prayer").hidden) renderPrayer();
+        if (!document.getElementById("view-cycle").hidden) openCycle(cycleDate);
+    }
+    if (event.key === STORAGE_KEYS.worship) {
+        if (document.getElementById("view-prayer").hidden) worshipDate = "";
+        else renderWorship(prayerViewDate, true);
+    }
+    if (event.key === STORAGE_KEYS.stats) {
+        Object.assign(statsState, loadStats());
+        renderTimer();
+        if (!document.getElementById("view-stats").hidden) renderStats();
+    }
 });

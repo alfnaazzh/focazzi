@@ -24,7 +24,7 @@ function getLastDays(n) {
         days.push({
             date: key,
             sessions: entry ? entry.sessions : 0,
-            focusMinutes: entry ? entry.focusMinutes : 0,
+            focusMinutes: dayFocusSeconds(entry) / 60,
         });
     }
 
@@ -67,4 +67,89 @@ function getStreak() {
 function getSessionsOnDate(dateString) {
     const entry = statsState.history[dateString];
     return entry ? entry.sessions : 0;
+}
+// Old records only know the daily total in minutes.
+function dayFocusSeconds(entry) {
+    return entry ? entry.focusSeconds ?? (Number(entry.focusMinutes) || 0) * 60 : 0;
+}
+
+function recordFocusTime(taskId, seconds, completedSession = false) {
+    const today = getTodayString();
+    Object.assign(statsState, loadStats());
+    const entry = statsState.history[today] ??= { sessions: 0, focusMinutes: 0 };
+    entry.focusSeconds = dayFocusSeconds(entry) + seconds;
+    entry.focusMinutes = entry.focusSeconds / 60;
+    if (seconds > 0) {
+        const allocations = entry.allocations ??= [];
+        const task = todoList.find(item => item.id === taskId);
+        let bucket = allocations.find(item => item.taskId === taskId);
+        if (!bucket) {
+            bucket = { taskId, name: task?.text || "Study", seconds: 0 };
+            allocations.push(bucket);
+        }
+        if (task) bucket.name = task.text;
+        bucket.seconds += seconds;
+    }
+    if (completedSession) {
+        statsState.sessionsCompletedToday = getSessionsToday() + 1;
+        statsState.lastSessionDate = today;
+        entry.sessions += 1;
+    }
+    saveStats(statsState);
+    renderFocusToday();
+    renderSessionTracker();
+    if (!document.getElementById("view-stats").hidden) renderStats();
+}
+
+function getAllocation(days) {
+    const buckets = new Map();
+    function add(key, name, seconds) {
+        if (seconds <= 0) return;
+        const old = buckets.get(key);
+        buckets.set(key, { key, name, seconds: seconds + (old?.seconds || 0) });
+    }
+    for (const day of days) {
+        const entry = statsState.history[day.date];
+        if (!entry) continue;
+        let attributed = 0;
+        for (const item of entry.allocations || []) {
+            const task = todoList.find(task => task.id === item.taskId);
+            add(item.taskId, task?.text || item.name, item.seconds);
+            attributed += item.seconds;
+        }
+        add("legacy", "Earlier focus", dayFocusSeconds(entry) - attributed);
+    }
+    return [...buckets.values()].sort((a, b) => b.seconds - a.seconds);
+}
+
+function renderAllocation(days) {
+    const buckets = getAllocation(days);
+    const total = buckets.reduce((sum, item) => sum + item.seconds, 0);
+    const colors = ["#484c7f", "#b27794", "#627d91", "#a38cb5", "#ab825e", "#70988b"];
+    const ring = document.getElementById("allocation-ring");
+    const legend = document.getElementById("allocation-legend");
+    const stops = [];
+    let elapsed = 0;
+    legend.replaceChildren();
+    buckets.forEach((item, index) => {
+        const color = colors[index] || 'hsl(' + (index * 137.5 % 360) + ' 32% 55%)';
+        const start = 100 * elapsed / total;
+        elapsed += item.seconds;
+        stops.push(color + " " + start + "% " + (100 * elapsed / total) + "%");
+        const row = document.createElement("li");
+        const dot = document.createElement("i");
+        dot.style.background = color;
+        const label = document.createElement("span");
+        label.textContent = item.name;
+        const amount = document.createElement("strong");
+        const share = item.seconds / total * 100;
+        amount.textContent = (share < 0.1 ? "<0.1" : Number(share.toFixed(1))) + "%";
+        row.append(dot, label, amount);
+        row.title = item.name + " · " + formatStopwatch(item.seconds);
+        legend.append(row);
+    });
+    ring.style.background = stops.length ? "conic-gradient(" + stops.join(", ") + ")" : "";
+    document.getElementById("allocation-total").textContent = formatFocusMinutes(total / 60);
+    document.getElementById("allocation-range").textContent = statsRange === 1 ? "Today" : "Last " + statsRange + " days";
+    document.getElementById("allocation-empty").hidden = total > 0;
 }

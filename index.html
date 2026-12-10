@@ -30,35 +30,36 @@
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
                     <span class="nav-label">Prayer</span>
                 </button>
+                <button type="button" class="nav-item" data-view="cycle" aria-label="Cycle">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/><circle cx="12" cy="15" r="2"/></svg>
+                    <span class="nav-label">Cycle</span>
+                </button>
+            </div>
+            <div class="top-bar-actions">
+                <!-- Focus time today -->
+                <div class="focus-today" id="focus-today" aria-live="polite">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9"/>
+                        <path d="M12 7v5l3 2"/>
+                    </svg>
+                    <span class="focus-today-caption"><span>Today</span> <span id="focus-today-text">0m</span></span>
+                </div>
+
+                <!-- Settings Button -->
+                <button type="button" id="settings-trigger" aria-label="Open Settings">
+                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12,8a4,4,0,1,0,4,4A4,4,0,0,0,12,8Zm0,6a2,2,0,1,1,2-2A2,2,0,0,1,12,14Z" fill="currentColor"/>
+                        <path d="M21.294,13.9l-.444-.256a9.1,9.1,0,0,0,0-3.29l.444-.256a3,3,0,1,0-3-5.2l-.445.257A8.977,8.977,0,0,0,15,3.513V3A3,3,0,0,0,9,3v.513A8.977,8.977,0,0,0,6.152,5.159L5.705,4.9a3,3,0,0,0-3,5.2l.444.256a9.1,9.1,0,0,0,0,3.29l-.444.256a3,3,0,1,0,3,5.2l.445-.257A8.977,8.977,0,0,0,9,20.487V21a3,3,0,0,0,6,0v-.513a8.977,8.977,0,0,0,2.848-1.646l.447.258a3,3,0,0,0,3-5.2Zm-2.548-3.776a7.048,7.048,0,0,1,0,3.75,1,1,0,0,0,.464,1.133l1.084.626a1,1,0,0,1-1,1.733l-1.086-.628a1,1,0,0,0-1.215.165,6.984,6.984,0,0,1-3.243,1.875,1,1,0,0,0-.751.969V21a1,1,0,0,1-2,0V19.748a1,1,0,0,0-.751-.969A6.984,6.984,0,0,1,7.006,16.9a1,1,0,0,0-1.215-.165l-1.084.627a1,1,0,1,1-1-1.732l1.084-.626a1,1,0,0,0,.464-1.133,7.048,7.048,0,0,1,0-3.75A1,1,0,0,0,4.79,8.992L3.706,8.366a1,1,0,0,1,1-1.733l1.086.628A1,1,0,0,0,7.006,7.1a6.984,6.984,0,0,1,3.243-1.875A1,1,0,0,0,11,4.252V3a1,1,0,0,1,2,0V4.252a1,1,0,0,0,.751.969A6.984,6.984,0,0,1,16.994,7.1a1,1,0,0,0,1.215.165l1.084-.627a1,1,0,1,1,1,1.732l-1.084.626A1,1,0,0,0,18.746,10.125Z" fill="currentColor"/>
+                    </svg>
+                </button>
             </div>
         </nav>
 
         <!-- HEADER: app name and tagline -->
-        <div class="top-bar">
-            <header>
-                <h1><img src="assets/icons/logo.svg" alt="FocAzzi"></h1>
-                <p>Build better study habits, every day.</p>
-            </header>
-
-            <div class="top-bar-actions">
-            <!-- Focus time today -->
-            <div class="focus-today" id="focus-today" aria-live="polite">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                    <circle cx="12" cy="12" r="9"/>
-                    <path d="M12 7v5l3 2"/>
-                </svg>
-                <span id="focus-today-text">Today 0m</span>
-            </div>
-
-            <!-- Settings Button -->
-            <button type="button" id="settings-trigger" aria-label="Open Settings">
-                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M12,8a4,4,0,1,0,4,4A4,4,0,0,0,12,8Zm0,6a2,2,0,1,1,2-2A2,2,0,0,1,12,14Z" fill="currentColor"/>
-                    <path d="M21.294,13.9l-.444-.256a9.1,9.1,0,0,0,0-3.29l.444-.256a3,3,0,1,0-3-5.2l-.445.257A8.977,8.977,0,0,0,15,3.513V3A3,3,0,0,0,9,3v.513A8.977,8.977,0,0,0,6.152,5.159L5.705,4.9a3,3,0,0,0-3,5.2l.444.256a9.1,9.1,0,0,0,0,3.29l-.444.256a3,3,0,1,0,3,5.2l.445-.257A8.977,8.977,0,0,0,9,20.487V21a3,3,0,0,0,6,0v-.513a8.977,8.977,0,0,0,2.848-1.646l.447.258a3,3,0,0,0,3-5.2Zm-2.548-3.776a7.048,7.048,0,0,1,0,3.75,1,1,0,0,0,.464,1.133l1.084.626a1,1,0,0,1-1,1.733l-1.086-.628a1,1,0,0,0-1.215.165,6.984,6.984,0,0,1-3.243,1.875,1,1,0,0,0-.751.969V21a1,1,0,0,1-2,0V19.748a1,1,0,0,0-.751-.969A6.984,6.984,0,0,1,7.006,16.9a1,1,0,0,0-1.215-.165l-1.084.627a1,1,0,1,1-1-1.732l1.084-.626a1,1,0,0,0,.464-1.133,7.048,7.048,0,0,1,0-3.75A1,1,0,0,0,4.79,8.992L3.706,8.366a1,1,0,0,1,1-1.733l1.086.628A1,1,0,0,0,7.006,7.1a6.984,6.984,0,0,1,3.243-1.875A1,1,0,0,0,11,4.252V3a1,1,0,0,1,2,0V4.252a1,1,0,0,0,.751.969A6.984,6.984,0,0,1,16.994,7.1a1,1,0,0,0,1.215.165l1.084-.627a1,1,0,1,1,1,1.732l-1.084.626A1,1,0,0,0,18.746,10.125Z" fill="currentColor"/>
-                </svg>
-            </button>
-            </div>
-        </div>
+        <header class="top-bar" id="focus-brand">
+            <h1><img src="assets/icons/logo.svg" alt="FocAzzi"></h1>
+            <p>Build better study habits, every day.</p>
+        </header>
 
         <div id="settings-backdrop" hidden></div>
         <div id="settings-panel" hidden>
@@ -391,19 +392,19 @@
             </section>
         </main>
 
-        <main id="view-stats" class="view" hidden>
+        <main id="view-stats" class="view tracker-layout" hidden>
             <section class="page-card">
                 <h2 class="page-title">Productivity Stats</h2>
 
                 <!-- Range -->
-                <div class="stats-range" role="group" aria-label="Stats range">
+                <div class="stats-range" role="group" aria-label="Stats range" aria-controls="stats-chart allocation-ring allocation-legend">
                     <button type="button" data-range="1">Today</button>
                     <button type="button" data-range="7">7 Days</button>
                     <button type="button" data-range="30">30 Days</button>
                 </div>
 
                 <!-- Empty state -->
-                <p class="stats-empty" id="stats-empty" hidden>No focus sessions in this period yet. Finish a Pomodoro to see your chart.</p>
+                <p class="stats-empty" id="stats-empty" hidden>No focus time recorded in this period yet.</p>
 
                 <!-- Chart -->
                 <div id="stats-chart-section" hidden>
@@ -429,9 +430,22 @@
                     <span class="stats-value" id="stats-streak">0 days</span>
                 </div>
             </section>
+            <section class="page-card" aria-labelledby="allocation-title">
+                <h2 class="page-title" id="allocation-title">Time Distribution</h2>
+                <p class="card-caption" id="allocation-range">Today</p>
+                <div class="allocation-body">
+                    <div class="allocation-ring" id="allocation-ring" aria-hidden="true">
+                        <div class="allocation-center"><strong id="allocation-total">0m</strong><span>Focus time</span></div>
+                    </div>
+                    <div class="allocation-details">
+                        <p class="card-caption" id="allocation-empty">Finish a focus session or save a task stopwatch to see your breakdown.</p>
+                        <ul id="allocation-legend" aria-label="Focus time by task"></ul>
+                    </div>
+                </div>
+            </section>
         </main>
 
-        <main id="view-prayer" class="view" hidden>
+        <main id="view-prayer" class="view tracker-layout" hidden>
             <section class="page-card">
                 <h2 class="page-title">Prayer Tracker</h2>
 
@@ -465,20 +479,93 @@
                 <div class="prayer-week" id="prayer-week"></div>
 
                 <div class="setting-row">
-                    <label>Full-day streak</label>
-                    <span class="stats-value" id="prayer-streak">0 days</span>
-                </div>
-                <div class="setting-row">
                     <label>This week</label>
                     <span class="stats-value" id="prayer-week-total">0 / 35</span>
                 </div>
             </section>
+            <div class="tracker-stack">
+                <section class="page-card" aria-labelledby="reminder-title">
+                    <h2 class="page-title" id="reminder-title">Daily Reminder</h2>
+                    <p class="verse-arabic" id="verse-arabic" lang="ar" dir="rtl"></p>
+                    <div class="reminder-translation">
+                        <span class="translation-credit">Indonesia · Kemenag RI</span>
+                        <p class="verse-translation" id="verse-translation" lang="id"></p>
+                    </div>
+                    <div class="reminder-translation">
+                        <span class="translation-credit">English · M. M. Pickthall</span>
+                        <p class="verse-translation" id="verse-english" lang="en"></p>
+                    </div>
+                    <a class="verse-reference" id="verse-reference" target="_blank" rel="noopener noreferrer"></a>
+                </section>
+                <section class="page-card" aria-labelledby="worship-title">
+                    <h2 class="page-title" id="worship-title">Additional Worship</h2>
+                    <div class="worship-options" id="worship-options" role="group" aria-labelledby="worship-title"></div>
+                </section>
+                <section class="page-card" aria-labelledby="quran-title">
+                    <h2 class="page-title" id="quran-title">Qur’an Tracker</h2>
+                    <div class="prayer-date reading-navigation">
+                        <button type="button" id="reading-prev" aria-label="Previous four months"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+                        <strong id="reading-window"></strong>
+                        <button type="button" id="reading-next" aria-label="Next four months"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+                    </div>
+                    <div class="reading-scroll">
+                        <div id="reading-grid" role="group" aria-label="Daily Qur’an reading" aria-describedby="reading-hint"></div>
+                    </div>
+                    <p class="card-caption reading-hint" id="reading-hint">Days with a saved Qur’an bookmark appear in blue.</p>
+                    <p class="card-caption reading-date" id="reading-date"></p>
+                    <p class="card-caption" id="quran-bookmark"></p>
+                    <form id="quran-form" class="tracker-form">
+                        <div class="tracker-fields">
+                            <label>Surah<select id="quran-surah" required></select></label>
+                            <label>Last ayah read<input id="quran-ayah" type="number" step="1" min="1" required></label>
+                        </div>
+                        <div class="tracker-actions">
+                            <button class="tracker-primary" type="submit">Save bookmark</button>
+                            <button class="tracker-secondary" id="quran-clear" type="button" hidden>Clear</button>
+                        </div>
+                        <p class="form-feedback" id="quran-feedback" role="status"></p>
+                    </form>
+                </section>
+            </div>
+        </main>
+        <main id="view-cycle" class="view tracker-layout" hidden>
+            <section class="page-card" aria-labelledby="cycle-title">
+                <h2 class="page-title" id="cycle-title">Cycle Tracker</h2>
+                <div class="prayer-date">
+                    <button type="button" id="cycle-prev" aria-label="Previous month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+                    <strong id="cycle-month"></strong>
+                    <button type="button" id="cycle-next" aria-label="Next month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+                </div>
+                <div id="cycle-calendar" class="cycle-calendar" role="group" aria-labelledby="cycle-month"></div>
+                <div class="calendar-key"><span><i class="period-key"></i>Period</span><span><i class="journal-key"></i>Mood or note</span></div>
+            </section>
+            <div class="tracker-stack">
+                <section class="page-card" aria-labelledby="period-title">
+                    <h2 class="page-title" id="period-title">Period Log</h2>
+                    <p class="card-caption" id="period-date"></p>
+                    <label class="period-checkbox">
+                        <input type="checkbox" id="period-today" aria-describedby="period-date">
+                        Period day
+                    </label>
+                </section>
+                <section class="page-card" aria-labelledby="mood-title">
+                    <h2 class="page-title" id="mood-title">Daily Mood</h2>
+                    <p class="card-caption" id="journal-date"></p>
+                    <div class="mood-options" id="mood-options" role="group" aria-labelledby="mood-title"></div>
+                    <label class="note-label">Note<textarea id="cycle-note" rows="3" placeholder="What’s on your mind?"></textarea></label>
+                    <p class="form-feedback" id="journal-feedback" role="status"></p>
+                </section>
+            </div>
         </main>
         <script src="js/storage.js"></script>
         <script src="js/timer.js"></script>
         <script src="js/todo.js"></script>
         <script src="js/stats.js"></script>
         <script src="js/prayer.js"></script>
+        <script src="js/quran-data.js"></script>
+        <script src="js/reading-grid.js"></script>
+        <script src="js/worship.js"></script>
+        <script src="js/cycle.js"></script>
         <script src="js/ui.js"></script>
         <script src="js/app.js"></script>
     </body>

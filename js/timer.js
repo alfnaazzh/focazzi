@@ -66,6 +66,7 @@ function resetTimer() {
     timerState.mode = "focus";
     timerState.secondsRemaining = timerState.focusDuration * 60;
     timerState.completedFocusSessions = 0;
+    timerState.activeTaskId = null;
     renderTimer();
     updatePrimaryButton();
     console.log("Timer reset:", timerState);
@@ -94,7 +95,7 @@ function handleSessionEnd(naturalEnd = true) {
     if (timerState.mode === "focus") {
         timerState.completedFocusSessions += 1;
 
-        if (timerState.activeTaskId && timerState.sessionElapsed > 0 && timerCallbacks.onFocusComplete) {
+        if (timerCallbacks.onFocusComplete) {
             timerCallbacks.onFocusComplete(timerState.activeTaskId, timerState.sessionElapsed);
         }
         discardSessionTime();
@@ -116,6 +117,8 @@ function handleSessionEnd(naturalEnd = true) {
     
         if (timerState.autoStartFocus) {
             startTimer();
+        } else {
+            timerState.activeTaskId = null;
         }
     }
     renderTimer();
@@ -239,22 +242,6 @@ const statsState = {
 
 function getSessionsToday() {
     return statsState.lastSessionDate === getTodayString() ? statsState.sessionsCompletedToday : 0;
-}
-
-function recordFocusSession() {
-    const today = getTodayString();
-
-    if (statsState.lastSessionDate !== today) {
-        statsState.lastSessionDate = today;
-        statsState.sessionsCompletedToday = 0;
-    }
-    statsState.sessionsCompletedToday += 1;
-
-    if (!statsState.history[today]) {
-        statsState.history[today] = { sessions: 0, focusMinutes: 0 };
-    }
-    statsState.history[today].sessions += 1;
-    statsState.history[today].focusMinutes += timerState.focusDuration;
 }
 
 // Berapa titik yang terisi pada siklus saat ini (0 sampai pomodoroInterval)

@@ -22,7 +22,7 @@ function getPrayersDone(dateString) {
 
 // Tandai / batalkan salat di tanggal tertentu. Tanggal yang belum datang diabaikan.
 function togglePrayer(dateString, prayerId) {
-    if (dateString > getTodayString()) return;
+    if (dateString > getTodayString() || periodOn(dateString)) return;
 
     const done = getPrayersDone(dateString);
     const index = done.indexOf(prayerId);
@@ -42,10 +42,6 @@ function togglePrayer(dateString, prayerId) {
     savePrayers(prayerState);
 }
 
-function isFullPrayerDay(dateString) {
-    return getPrayersDone(dateString).length === PRAYERS.length;
-}
-
 // 7 hari terakhir (termasuk hari ini), urut dari yang terlama
 function getPrayerWeek() {
     const now = new Date();
@@ -54,27 +50,8 @@ function getPrayerWeek() {
     for (let i = 6; i >= 0; i--) {
         const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
         const key = getDateString(date);
-        days.push({ date: key, done: getPrayersDone(key) });
+        days.push({ date: key, done: getPrayersDone(key), period: Boolean(periodOn(key)) });
     }
 
     return days;
-}
-
-// Hari berturut-turut dengan kelima salat lengkap.
-// Hari ini yang belum lengkap tidak memutus streak.
-function getPrayerStreak() {
-    const now = new Date();
-    let offset = 0;
-    let streak = 0;
-
-    if (!isFullPrayerDay(getDateString(now))) offset = 1;
-
-    while (true) {
-        const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() - offset);
-        if (!isFullPrayerDay(getDateString(date))) break;
-        streak += 1;
-        offset += 1;
-    }
-
-    return streak;
 }

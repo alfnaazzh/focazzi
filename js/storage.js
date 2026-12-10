@@ -3,6 +3,9 @@ const STORAGE_KEYS = {
     todos: "focazzi_todos",
     stats: "focazzi_stats",
     prayers: "focazzi_prayers",
+    worship: "focazzi_worship",
+    periods: "focazzi_periods",
+    journal: "focazzi_cycle_journal",
 };
 
 const LEGACY_STORAGE_KEYS = {
