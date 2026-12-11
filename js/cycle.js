@@ -148,23 +148,16 @@ function renderNoteHistory(entries) {
     const items = document.createDocumentFragment();
     for (const note of notes) {
         const item = document.createElement("li");
-        const time = document.createElement("time");
-        time.dateTime = note.createdAt || note.date;
-        const day = historyDateFormat.format(note.stamp);
-        time.textContent = note.createdAt
-            ? day + " · " + journalTimeFormat.format(note.stamp)
-            : "Journal date · " + day;
-        item.append(time);
-
-        const details = [];
-        if (note.createdAt && getDateString(note.stamp) !== note.date) {
-            details.push("Journal date · " + historyDateFormat.format(parseDateString(note.date)));
+        if (note.createdAt) {
+            const time = document.createElement("time");
+            time.dateTime = note.createdAt;
+            time.textContent = historyDateFormat.format(note.stamp) + " · " + journalTimeFormat.format(note.stamp);
+            item.append(time);
         }
-        if (note.mood) details.push(note.mood);
-        if (details.length) {
+        if (note.mood) {
             const caption = document.createElement("p");
             caption.className = "card-caption";
-            caption.textContent = details.join(" · ");
+            caption.textContent = note.mood;
             item.append(caption);
         }
         const body = document.createElement("p");

@@ -4,7 +4,7 @@ A Pomodoro timer and to-do list in one page, so you can focus on a task and see 
 
 Built with plain HTML, CSS and JavaScript (no framework, no build step). All data stays in your browser.
 
-Open `index.html` or https://focazzi.netlify.app/ in a browser, or serve the folder with a static web server. To keep existing browser data, update the files at the same site and path.
+Open `index.html` in a browser, or serve the folder with a static web server. To keep existing browser data, update the files at the same site and path.
 
 ## Features
 
@@ -22,7 +22,7 @@ Open `index.html` or https://focazzi.netlify.app/ in a browser, or serve the fol
 - **Stats** offers Today, 7 Days and 30 Days. Today shows active focus time by hour. Select an hour to see its exact recorded intervals and tasks. In 7 Days, choose a weekday and date from the dropdown to update the hourly graph, summary and Time Distribution together. The daily bars also support date selection. In 30 Days, the default is the rolling 30-day overview. Choose month opens a calendar month in the same tab. Select Last 30 days to restore the rolling overview.
 - Completed Pomodoros and saved task stopwatches contribute to focus time. Pauses are excluded. A session crossing an hour or midnight is split between the corresponding hours and local dates. Older records retain their daily totals and task distribution. The hourly chart labels time saved before interval tracking was available.
 - **Prayer** includes prayer checks, additional worship, a daily Qur’an reading grid, and an optional bookmark. A date turns blue when you save the surah and last ayah read for that day. Clearing its bookmark clears its color. Daily reminders contain Arabic, Indonesian (Kemenag RI via [EQuran.id](https://equran.id/apidev/v2)) and English (M. M. Pickthall via [AlQuran.Cloud](https://api.alquran.cloud/v1/quran/en.pickthall)). All 31 verses work offline. Qur’an Reading History sits directly below Prayer Tracker and groups saved readings by month and date, including multiple readings on the same day and existing bookmarks. Remove last bookmark undoes the most recent save for that date.
-- **Cycle** lets you select a date and check or uncheck **Period day**. Each marked date appears in red in Prayer and is excluded from weekly prayer totals. Older period ranges become individual dates on upgrade. Period Log sits above the calendar. Choose a mood for the selected day and press **Save** to add a note. **Notes History** under Daily Mood shows the selected journal month, newest notes first, with the weekday and date of creation. For a backdated entry it also shows the selected journal date. Older notes show their original journal date.
+- **Cycle** lets you select a date and check or uncheck **Period day**. Each marked date appears in red in Prayer and is excluded from weekly prayer totals. Older period ranges become individual dates on upgrade. Period Log sits above the calendar. Choose a mood for the selected day and press **Save** to add a note. **Notes History** under Daily Mood shows the selected journal month, newest notes first, with the weekday and date of creation.
 
 ## How the filters work
 

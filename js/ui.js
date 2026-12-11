@@ -195,7 +195,6 @@ function renderStats() {
     document.getElementById("stats-empty").hidden = Boolean(dayKey) || summary.totalSessions > 0 || summary.totalMinutes > 0;
     const emptyPeriod = statsRange === 30 && days.every(day => !day.sessions && !day.focusMinutes);
     document.getElementById("stats-chart-section").hidden = statsRange === 1 || emptyPeriod;
-    document.getElementById("stats-chart-caption").hidden = emptyPeriod;
     if (statsRange !== 1) renderStatsChart(days);
     document.getElementById("hourly-section").hidden = !dayKey;
     document.getElementById("hourly-title").hidden = statsRange === 1;
@@ -246,8 +245,6 @@ function renderStatsChart(days) {
     }
     chart.classList.toggle("dense", !compact);
     chart.replaceChildren(bars);
-    document.getElementById("stats-chart-caption").textContent = peak
-        ? "Focus time per day · peak " + formatFocusMinutes(peak) : "Focus time per day";
 }
 
 function clockLabel(seconds, withSeconds = false) {
@@ -365,8 +362,9 @@ function renderPrayer() {
         viewDate.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
     document.getElementById("prayer-next").disabled = prayerViewDate >= today;
 
-    document.getElementById("prayer-progress-text").textContent = period
-        ? "Period day · prayer tracking paused" : done.length + " / " + PRAYERS.length + " prayers";
+    const progressText = document.getElementById("prayer-progress-text");
+    progressText.hidden = period;
+    progressText.textContent = period ? "" : done.length + " / " + PRAYERS.length + " prayers";
     document.querySelector(".prayer-progress-track").hidden = period;
     document.getElementById("prayer-progress-fill").style.width = (done.length / PRAYERS.length * 100) + "%";
 

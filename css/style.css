@@ -1689,7 +1689,6 @@ hr {
 .reading-day.is-read { background: var(--color-primary); border-color: var(--color-primary); }
 .reading-day.is-future { opacity: .45; }
 .reading-day[aria-current="date"] { box-shadow: inset 0 0 0 1px var(--color-primary); }
-.reading-hint { margin: 7px 0 14px; }
 .reading-date { font-weight: 600; margin-bottom: 2px; }
 
 .history-month, .day-drilldown {
@@ -1721,7 +1720,6 @@ hr {
   display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
   gap: 8px; margin-bottom: 10px; color: var(--color-primary);
 }
-.stats-chart-tools .stats-chart-caption { margin: 0; }
 #stats-day-picker { max-width: 100%; margin-left: auto; }
 #stats-day, .stats-month-toggle {
   max-width: 100%; padding: 5px 8px; color: var(--color-primary); font: inherit;
