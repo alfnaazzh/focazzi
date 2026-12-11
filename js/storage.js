@@ -41,8 +41,10 @@ function readStorage(key, fallback) {
 function writeStorage(key, value) {
     try {
         localStorage.setItem(key, JSON.stringify(value));
+        return true;
     } catch (error) {
         console.warn("Gagal menyimpan " + key + ":", error);
+        return false;
     }
 }
 
@@ -110,6 +112,9 @@ function loadStats() {
         };
     }
 
+    const today = getTodayString();
+    stats.cycleSessions = Number.isInteger(saved.cycleSessions)
+        ? saved.cycleSessions : Number(stats.history[today]?.sessions) || 0;
     return stats;
 }
 
@@ -134,4 +139,13 @@ function loadPrayers() {
 
 function savePrayers(prayers) {
     writeStorage(STORAGE_KEYS.prayers, prayers);
+}
+// A journal or stats update always reads the latest state inside the lock.
+async function withStorageLock(key, commit) {
+    try {
+        if (navigator.locks) return await navigator.locks.request(key, commit);
+    } catch (error) {
+        if (error.name !== "SecurityError") throw error;
+    }
+    return commit();
 }

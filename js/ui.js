@@ -34,7 +34,6 @@ function renderTimer() {
     document.querySelector(".timer-display").classList.toggle("is-long", timerDisplayEl.textContent.length > 5);
 
     renderSessionTracker();
-    renderFocusToday();
 
     updateDocumentTitle();
     updateModeLabel();
@@ -60,6 +59,9 @@ function renderFocusToday() {
 
     const text = formatFocusMinutes(getFocusMinutesToday());
     if (textEl.textContent !== text) textEl.textContent = text;
+    const count = document.getElementById("focus-streak-count");
+    const streak = String(getStreak());
+    if (count.textContent !== streak) count.textContent = streak;
 }
 
 function showView(name) {
@@ -87,80 +89,247 @@ function showView(name) {
 }
 
 let statsRange = 1;
+let selectedStatsDay = "";
+let selectedHour = null;
+const statsDaySelect = document.getElementById("stats-day");
+const statsMonthInput = document.getElementById("stats-month");
+const statsMonthToggle = document.getElementById("stats-month-toggle");
+const statsMonthPanel = document.getElementById("stats-picker");
+const statsDayLabel = new Intl.DateTimeFormat("en-US", { weekday: "long", month: "short", day: "numeric" });
+let selectedStatsMonth = "";
 
 function setStatsRange(range) {
     statsRange = range;
+    selectedStatsMonth = "";
+    setMonthPickerOpen(false);
+    selectStatsDay("");
+}
+
+function selectStatsDay(date) {
+    selectedStatsDay = date;
+    selectedHour = null;
     renderStats();
 }
 
-function renderStats() {
-    const days = getLastDays(statsRange);
-    const summary = getStatsSummary(days);
-    const streak = getStreak();
+function getRangeDays() {
+    if (!selectedStatsMonth) return getLastDays(statsRange);
+    const start = parseDateString(selectedStatsMonth + "-01");
+    const length = new Date(start.getFullYear(), start.getMonth() + 1, 0).getDate();
+    return daysFrom(start, length);
+}
 
-    document.querySelectorAll(".stats-range button").forEach(function (button) {
-        const active = Number(button.dataset.range) === statsRange;
+function setMonthPickerOpen(open) {
+    statsMonthPanel.hidden = !open;
+    statsMonthToggle.setAttribute("aria-expanded", String(open));
+}
+
+statsMonthToggle.addEventListener("click", () => {
+    setMonthPickerOpen(statsMonthPanel.hidden);
+    if (!statsMonthPanel.hidden) statsMonthInput.focus();
+});
+
+function selectStatsMonth(month) {
+    selectedStatsMonth = month;
+    setMonthPickerOpen(false);
+    selectStatsDay("");
+    statsMonthToggle.focus();
+}
+
+statsMonthInput.addEventListener("change", () => {
+    const month = statsMonthInput.value;
+    if (!month || (/^\d{4}-(0[1-9]|1[0-2])$/.test(month) && month <= statsMonthInput.max)) {
+        selectStatsMonth(month);
+    } else {
+        statsMonthInput.value = selectedStatsMonth;
+    }
+});
+document.getElementById("stats-rolling").addEventListener("click", () => selectStatsMonth(""));
+statsDaySelect.addEventListener("change", () => selectStatsDay(statsDaySelect.value));
+
+function renderDaySelect(days) {
+    const options = [new Option("All 7 days", "")];
+    for (const day of [...days].reverse()) {
+        options.push(new Option(statsDayLabel.format(parseDateString(day.date)), day.date));
+    }
+    statsDaySelect.replaceChildren(...options);
+    statsDaySelect.value = selectedStatsDay;
+}
+
+function renderStats() {
+    const days = getRangeDays();
+    if (selectedStatsDay && !days.some(day => day.date === selectedStatsDay)) {
+        selectedStatsDay = "";
+        selectedHour = null;
+    }
+    const dayKey = statsRange === 1 ? getTodayString() : selectedStatsDay;
+    const visibleDays = dayKey ? [getStatsDay(dayKey)] : days;
+    const summary = getStatsSummary(visibleDays);
+    const streak = getStreak();
+    let label = "Last " + statsRange + " days";
+    if (dayKey) label = statsRange === 1 ? "Today" : longDate(dayKey);
+    else if (selectedStatsMonth) label = parseDateString(selectedStatsMonth + "-01")
+        .toLocaleDateString("en-US", { month: "long", year: "numeric" });
+
+    for (const button of document.querySelectorAll(".stats-range button")) {
+        const active = button.dataset.range === String(statsRange);
         button.classList.toggle("active", active);
         button.setAttribute("aria-pressed", String(active));
-    });
-
+    }
+    document.getElementById("stats-chart-tools").hidden = statsRange === 1;
+    document.getElementById("stats-day-picker").hidden = statsRange !== 7;
+    if (statsRange === 7) renderDaySelect(days);
+    statsMonthToggle.hidden = statsRange !== 30;
+    if (statsRange === 30) {
+        statsMonthInput.max = getTodayString().slice(0, 7);
+        statsMonthInput.value = selectedStatsMonth;
+        document.getElementById("stats-month-label").textContent = selectedStatsMonth
+            ? parseDateString(selectedStatsMonth + "-01").toLocaleDateString("en-US", { month: "long", year: "numeric" })
+            : "Choose month";
+        document.getElementById("stats-rolling").hidden = !selectedStatsMonth;
+    }
     document.getElementById("stats-total-sessions").textContent = summary.totalSessions;
     document.getElementById("stats-total-time").textContent = formatFocusMinutes(summary.totalMinutes);
     document.getElementById("stats-average").textContent = formatFocusMinutes(summary.averageMinutes);
     document.getElementById("stats-streak").textContent = streak + (streak === 1 ? " day" : " days");
+    document.getElementById("stats-average-row").hidden = Boolean(dayKey);
+    document.getElementById("stats-empty").hidden = Boolean(dayKey) || summary.totalSessions > 0 || summary.totalMinutes > 0;
+    const emptyPeriod = statsRange === 30 && days.every(day => !day.sessions && !day.focusMinutes);
+    document.getElementById("stats-chart-section").hidden = statsRange === 1 || emptyPeriod;
+    document.getElementById("stats-chart-caption").hidden = emptyPeriod;
+    if (statsRange !== 1) renderStatsChart(days);
+    document.getElementById("hourly-section").hidden = !dayKey;
+    document.getElementById("hourly-title").hidden = statsRange === 1;
+    document.getElementById("day-drilldown").hidden = !dayKey;
+    document.getElementById("stats-overview").hidden = !selectedStatsDay;
+    if (dayKey) {
+        document.getElementById("hourly-date").textContent = longDate(dayKey);
+        renderHourlyChart(dayKey);
+    }
+    renderAllocation(visibleDays, label);
+}
 
-    document.getElementById("stats-average-row").hidden = statsRange === 1;
-    const isEmpty = summary.totalSessions === 0 && summary.totalMinutes === 0;
-    document.getElementById("stats-empty").hidden = statsRange === 1 || !isEmpty;
-    document.getElementById("stats-chart-section").hidden = statsRange === 1 || isEmpty;
-    if (statsRange > 1 && !isEmpty) renderStatsChart(days);
-    renderAllocation(days);
+function makeChartBar(label, description, seconds, peak, selected) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "stats-bar-col";
+    button.title = description;
+    button.setAttribute("aria-label", description);
+    button.setAttribute("aria-pressed", String(selected));
+    const wrap = document.createElement("span");
+    wrap.className = "stats-bar-wrap";
+    const bar = document.createElement("span");
+    bar.className = seconds ? "stats-bar" : "stats-bar empty";
+    bar.style.height = (peak ? seconds / peak * 100 : 0) + "%";
+    wrap.append(bar);
+    const caption = document.createElement("span");
+    caption.className = "stats-bar-label";
+    caption.textContent = label;
+    button.append(wrap, caption);
+    return button;
 }
 
 function renderStatsChart(days) {
-    const chartEl = document.getElementById("stats-chart");
-    const captionEl = document.getElementById("stats-chart-caption");
-    const maxMinutes = Math.max.apply(null, days.map(function (day) { return day.focusMinutes; }));
-    const today = getTodayString();
-
-    chartEl.innerHTML = "";
-    chartEl.classList.toggle("dense", days.length > 7);
-
-    days.forEach(function (day, index) {
+    const chart = document.getElementById("stats-chart");
+    const peak = Math.max(0, ...days.map(day => day.focusMinutes));
+    const compact = statsRange === 7;
+    const bars = document.createDocumentFragment();
+    for (const [index, day] of days.entries()) {
         const date = parseDateString(day.date);
-
-        const column = document.createElement("div");
-        column.className = "stats-bar-col";
-        column.title = date.toLocaleDateString("en-US", { weekday: "short", day: "numeric", month: "short" })
-            + ": " + day.sessions + " sessions, " + formatFocusMinutes(day.focusMinutes);
-
-        const wrap = document.createElement("div");
-        wrap.className = "stats-bar-wrap";
-
-        const bar = document.createElement("div");
-        bar.className = "stats-bar";
-        if (day.date === today) bar.classList.add("today");
-        if (day.focusMinutes === 0) bar.classList.add("empty");
-        bar.style.height = maxMinutes ? (day.focusMinutes / maxMinutes * 100) + "%" : "0%";
-        wrap.appendChild(bar);
-
-        const label = document.createElement("div");
-        label.className = "stats-bar-label";
-        if (days.length <= 7) {
-            label.textContent = date.toLocaleDateString("en-US", { weekday: "short" });
-        } else if ((days.length - 1 - index) % 5 === 0) {
-            label.textContent = date.getDate();
-        }
-
-        column.appendChild(wrap);
-        column.appendChild(label);
-        chartEl.appendChild(column);
-    });
-
-    captionEl.textContent = maxMinutes
-        ? "Focus time per day · peak " + formatFocusMinutes(maxMinutes)
-        : "Focus time per day";
+        let label = "";
+        if (compact) label = date.toLocaleDateString("en-US", { weekday: "short" });
+        else if ((days.length - 1 - index) % 5 === 0) label = date.getDate();
+        const description = longDate(day.date) + " · " + formatFocusMinutes(day.focusMinutes);
+        const button = makeChartBar(label, description, day.focusMinutes, peak, day.date === selectedStatsDay);
+        button.dataset.date = day.date;
+        if (day.date === getTodayString()) button.setAttribute("aria-current", "date");
+        bars.append(button);
+    }
+    chart.classList.toggle("dense", !compact);
+    chart.replaceChildren(bars);
+    document.getElementById("stats-chart-caption").textContent = peak
+        ? "Focus time per day · peak " + formatFocusMinutes(peak) : "Focus time per day";
 }
+
+function clockLabel(seconds, withSeconds = false) {
+    const n = Math.floor(seconds);
+    const parts = [Math.floor(n / 3600), Math.floor(n / 60) % 60];
+    if (withSeconds) parts.push(n % 60);
+    return parts.map(part => String(part).padStart(2, "0")).join(".");
+}
+
+function durationLabel(seconds) {
+    const minutes = Math.floor(seconds / 60);
+    const rest = seconds % 60;
+    if (!minutes) return seconds + "s";
+    return minutes + "m" + (rest ? " " + rest + "s" : "");
+}
+
+function renderHourlyChart(date) {
+    const day = statsState.history[date];
+    const hours = Array.from({ length: 24 }, () => ({ seconds: 0, ranges: [] }));
+    let recorded = 0;
+    for (const span of day?.intervals || []) {
+        const bucket = hours[span.hour];
+        bucket.seconds += span.seconds;
+        bucket.ranges.push(span);
+        recorded += span.seconds;
+    }
+    const peak = Math.max(...hours.map(bucket => bucket.seconds));
+    const bars = document.createDocumentFragment();
+    const active = [];
+    hours.forEach((bucket, hour) => {
+        const clock = clockLabel(hour * 3600);
+        const description = clock + "–" + clockLabel((hour + 1) * 3600) + " · " + durationLabel(bucket.seconds);
+        const button = makeChartBar(clock.slice(0, 2), description, bucket.seconds, peak, hour === selectedHour);
+        button.dataset.hour = hour;
+        button.disabled = !bucket.seconds;
+        bars.append(button);
+        if (bucket.seconds) active.push(clock);
+    });
+    document.getElementById("hourly-chart").replaceChildren(bars);
+    const unknown = Math.max(0, Math.round(dayFocusSeconds(day) - recorded));
+    const summary = [];
+    if (active.length && statsRange !== 1) summary.push("Focus hours · " + active.join(", ") + ". Select a bar for exact times.");
+    if (unknown) summary.push(durationLabel(unknown) + " from earlier records has no time of day.");
+    if (!recorded && !unknown) summary.push("No focus recorded for this day.");
+    document.getElementById("hourly-summary").textContent = summary.join(" ");
+    const detail = document.getElementById("hourly-detail");
+    detail.replaceChildren();
+    const bucket = hours[selectedHour];
+    if (!bucket?.seconds) return;
+    const title = document.createElement("strong");
+    title.textContent = clockLabel(selectedHour * 3600) + "–" + clockLabel((selectedHour + 1) * 3600) + " · " + durationLabel(bucket.seconds);
+    const list = document.createElement("ul");
+    for (const span of bucket.ranges.sort((a, b) => a.from - b.from)) {
+        const row = document.createElement("li");
+        const showSeconds = Math.floor(span.from) % 60 !== 0 || Math.floor(span.to) % 60 !== 0;
+        row.textContent = clockLabel(span.from, showSeconds) + "–" + clockLabel(span.to, showSeconds)
+            + " · " + span.name + " · " + durationLabel(span.seconds);
+        list.append(row);
+    }
+    detail.append(title, list);
+}
+
+const dayChart = document.getElementById("stats-chart");
+dayChart.addEventListener("click", event => {
+    const button = event.target.closest("button[data-date]");
+    if (!button) return;
+    selectStatsDay(button.dataset.date);
+    dayChart.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
+});
+const hourChart = document.getElementById("hourly-chart");
+hourChart.addEventListener("click", event => {
+    const button = event.target.closest("button[data-hour]");
+    if (!button || button.disabled) return;
+    selectedHour = Number(button.dataset.hour);
+    renderHourlyChart(statsRange === 1 ? getTodayString() : selectedStatsDay);
+    hourChart.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
+});
+document.getElementById("stats-overview").addEventListener("click", () => {
+    const oldDay = selectedStatsDay;
+    selectStatsDay("");
+    dayChart.querySelector('[data-date="' + oldDay + '"]')?.focus();
+});
 
 let prayerViewDate = "";
 

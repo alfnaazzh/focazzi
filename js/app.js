@@ -19,7 +19,9 @@ primaryButton.addEventListener("click", () => {
         finishStopwatch(); // satu pengukur waktu pada satu saat
         startTimer();
     } else if (timerState.mode === "focus") {
-        pauseTimer();
+        syncRunClock();
+        if (timerState.secondsRemaining === 0) handleSessionEnd();
+        else pauseTimer();
     } else {
         skipBreak();
     }
@@ -91,6 +93,7 @@ Object.assign(prayerState, loadPrayers());
 timerState.secondsRemaining = timerState.focusDuration * 60;
 fillSettingsForm(getSettingsFromState());
 
+renderFocusToday();
 renderTimer();
 updatePrimaryButton();
 updateModeButtons();
@@ -291,13 +294,13 @@ addTaskForm.addEventListener("submit", function (event) {
 });
 
 // Timer berhenti -> sesi fokus selesai penuh -> waktunya dicatat ke tugas
-timerCallbacks.onFocusComplete = function (taskId, seconds) {
+timerCallbacks.onFocusComplete = function (taskId, seconds, spans) {
   if (taskId && seconds > 0) {
     addTimeSpent(taskId, seconds);
     saveTodos(todoList);
     renderTodo();
   }
-  recordFocusTime(taskId, seconds, true);
+  return recordFocusTime(taskId, spans, true);
 };
 
 // Sesi habis sendiri -> bunyi (kalau diaktifkan) + popup
@@ -320,7 +323,7 @@ function finishStopwatch() {
   if (result.seconds > 0) {
     addTimeSpent(result.taskId, result.seconds);
     saveTodos(todoList);
-    recordFocusTime(result.taskId, result.seconds);
+    recordFocusTime(result.taskId, result.spans);
   }
   renderTodo();
   renderTimer();         // kartu kembali menampilkan timer Pomodoro
@@ -406,9 +409,10 @@ taskList.addEventListener("click", function (event) {
     toggleTodo(taskId);
     const toggled = todoList.find(function (t) { return t.id === taskId; });
     if (toggled && toggled.completed) {
+      syncRunClock();
       if (timerState.activeTaskId === taskId && timerState.sessionElapsed > 0) {
         addTimeSpent(taskId, timerState.sessionElapsed);
-        recordFocusTime(taskId, timerState.sessionElapsed);
+        recordFocusTime(taskId, focusSpansNow());
       }
       releaseTask(taskId);
       if (stopwatchState.taskId === taskId) finishStopwatch(); // tugas selesai: waktunya tetap disimpan
@@ -550,6 +554,7 @@ function refreshLocalDate() {
         openCycle(cycleDate === lastLocalDate ? today : cycleDate);
     }
     if (!document.getElementById("view-stats").hidden) renderStats();
+    renderFocusToday();
     renderTimer();
     lastLocalDate = today;
 }
@@ -571,12 +576,16 @@ window.addEventListener("storage", event => {
         if (!document.getElementById("view-prayer").hidden) renderPrayer();
         if (!document.getElementById("view-cycle").hidden) openCycle(cycleDate);
     }
+    if (event.key === STORAGE_KEYS.journal && !document.getElementById("view-cycle").hidden) {
+        refreshJournal();
+    }
     if (event.key === STORAGE_KEYS.worship) {
         if (document.getElementById("view-prayer").hidden) worshipDate = "";
         else renderWorship(prayerViewDate, true);
     }
     if (event.key === STORAGE_KEYS.stats) {
         Object.assign(statsState, loadStats());
+        renderFocusToday();
         renderTimer();
         if (!document.getElementById("view-stats").hidden) renderStats();
     }

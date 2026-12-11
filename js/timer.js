@@ -3,7 +3,7 @@ const timerState = {
     mode: "focus",
     secondsRemaining: 25 * 60,
     isRunning: false,
-    completedFocusSessions: 0,
+    focusSpans: [],
 
     // Timer per task
     activeTaskId: null,   // tugas yang sedang difokuskan (null = fokus umum)
@@ -26,37 +26,63 @@ const timerCallbacks = {
     onSessionEnd: null,    // dipanggil dengan (endedMode) saat sesi habis sendiri
 };
 
+let pendingCompletion = null;
+let runStartedAt = 0;
+let runStartRemaining = 0;
+let runStartElapsed = 0;
+
 function discardSessionTime() {
+    pendingCompletion = null;
     timerState.sessionElapsed = 0;
+    timerState.focusSpans = [];
+    if (timerState.isRunning) {
+        runStartedAt = Date.now();
+        runStartRemaining = timerState.secondsRemaining;
+        runStartElapsed = 0;
+    }
+}
+
+function syncRunClock() {
+    if (!timerState.isRunning) return;
+    const elapsed = Math.min(runStartRemaining, Math.max(0, Math.floor((Date.now() - runStartedAt) / 1000)));
+    timerState.secondsRemaining = runStartRemaining - elapsed;
+    if (timerState.mode === "focus") timerState.sessionElapsed = runStartElapsed + elapsed;
+}
+
+function focusSpansNow() {
+    const spans = timerState.focusSpans.slice();
+    if (timerState.isRunning && timerState.mode === "focus") {
+        const seconds = runStartRemaining - timerState.secondsRemaining;
+        if (seconds > 0) spans.push([runStartedAt, runStartedAt + seconds * 1000]);
+    }
+    return spans;
 }
 
 function startTimer() {
-    if (timerState.isRunning) return;
-
+    if (timerState.isRunning || pendingCompletion) return;
+    if (timerState.mode === "focus" && getCycleProgress() === timerState.pomodoroInterval) {
+        startNextCycle();
+    }
+    runStartedAt = Date.now();
+    runStartRemaining = timerState.secondsRemaining;
+    runStartElapsed = timerState.sessionElapsed;
     timerState.isRunning = true;
-    console.log("Timer started:", timerState);
-
     intervalId = setInterval(() => {
-        timerState.secondsRemaining -= 1;
-        if (timerState.mode === "focus") {
-            timerState.sessionElapsed += 1;
-        }
-        renderTimer();
-        updatePrimaryButton();
-
-        console.log("Seconds remaining:", timerState.secondsRemaining);
-
-        if (timerState.secondsRemaining <= 0) {
+        syncRunClock();
+        if (timerState.secondsRemaining === 0) {
             handleSessionEnd();
+        } else {
+            renderTimer();
+            updatePrimaryButton();
         }
     }, 1000);
 }
 
 function pauseTimer() {
+    syncRunClock();
+    timerState.focusSpans = focusSpansNow();
     timerState.isRunning = false;
     clearInterval(intervalId);
-
-    console.log("Timer paused:", timerState);
 }
 
 function resetTimer() {
@@ -65,7 +91,6 @@ function resetTimer() {
 
     timerState.mode = "focus";
     timerState.secondsRemaining = timerState.focusDuration * 60;
-    timerState.completedFocusSessions = 0;
     timerState.activeTaskId = null;
     renderTimer();
     updatePrimaryButton();
@@ -88,19 +113,27 @@ function restartTimer() {
 }
 
 // naturalEnd = true kalau waktu habis sendiri, false kalau di-skip pengguna
-function handleSessionEnd(naturalEnd = true) {
+async function handleSessionEnd(naturalEnd = true) {
+    if (pendingCompletion) return;
     const endedMode = timerState.mode;
     pauseTimer();
 
     if (timerState.mode === "focus") {
-        timerState.completedFocusSessions += 1;
-
-        if (timerCallbacks.onFocusComplete) {
-            timerCallbacks.onFocusComplete(timerState.activeTaskId, timerState.sessionElapsed);
+        const token = {};
+        pendingCompletion = token;
+        let progress;
+        let stillCurrent;
+        try {
+            progress = await timerCallbacks.onFocusComplete(timerState.activeTaskId, timerState.sessionElapsed, timerState.focusSpans);
+        } finally {
+            stillCurrent = pendingCompletion === token;
+            if (stillCurrent) pendingCompletion = null;
         }
+        // A reset or mode switch during the save supersedes the automatic break.
+        if (!stillCurrent) return;
         discardSessionTime();
 
-        if (timerState.completedFocusSessions % timerState.pomodoroInterval === 0) {
+        if (progress === timerState.pomodoroInterval) {
             timerState.mode = "longBreak";
             timerState.secondsRemaining = timerState.longBreakDuration * 60;
         } else {
@@ -164,6 +197,7 @@ function switchMode(mode) {
 
 const stopwatchState = {
     taskId: null,        // tugas yang sedang dihitung (null = tidak ada sesi)
+    spans: [],
     accumulatedMs: 0,    // waktu yang sudah terkumpul sebelum jeda terakhir
     startedAt: null,     // Date.now() saat mulai/dilanjutkan (null = sedang dijeda)
 };
@@ -192,6 +226,7 @@ function startStopwatchTicking() {
 }
 
 function startStopwatch(taskId) {
+    stopwatchState.spans = [];
     stopwatchState.taskId = taskId;
     stopwatchState.accumulatedMs = 0;
     stopwatchState.startedAt = Date.now();
@@ -201,7 +236,9 @@ function startStopwatch(taskId) {
 function pauseStopwatch() {
     if (!isStopwatchRunning()) return;
 
-    stopwatchState.accumulatedMs += Date.now() - stopwatchState.startedAt;
+    const end = Math.max(stopwatchState.startedAt, Date.now());
+    stopwatchState.spans.push([stopwatchState.startedAt, end]);
+    stopwatchState.accumulatedMs += end - stopwatchState.startedAt;
     stopwatchState.startedAt = null;
     clearInterval(stopwatchIntervalId);
     stopwatchIntervalId = null;
@@ -216,7 +253,9 @@ function resumeStopwatch() {
 
 // Mengembalikan { taskId, seconds }. Yang menyimpan waktunya adalah Controller.
 function stopStopwatch() {
+    pauseStopwatch();
     const result = {
+        spans: stopwatchState.spans,
         taskId: stopwatchState.taskId,
         seconds: getStopwatchElapsed(),
     };
@@ -224,6 +263,7 @@ function stopStopwatch() {
     clearInterval(stopwatchIntervalId);
     stopwatchIntervalId = null;
     stopwatchState.taskId = null;
+    stopwatchState.spans = [];
     stopwatchState.accumulatedMs = 0;
     stopwatchState.startedAt = null;
 
@@ -231,27 +271,18 @@ function stopStopwatch() {
 }
 
 // ---------- Statistik sesi ----------
-// Jumlah sesi fokus yang selesai HARI INI (disimpan, ganti hari = mulai dari 0)
-// dan progres siklus menuju Long Break (tidak disimpan, ikut timerState).
-
 const statsState = {
     sessionsCompletedToday: 0,
     lastSessionDate: "",
+    cycleSessions: 0,
     history: {},
 };
 
 function getSessionsToday() {
-    return statsState.lastSessionDate === getTodayString() ? statsState.sessionsCompletedToday : 0;
+    return Number(statsState.history[getTodayString()]?.sessions) || 0;
 }
 
-// Berapa titik yang terisi pada siklus saat ini (0 sampai pomodoroInterval)
 function getCycleProgress() {
-    const interval = timerState.pomodoroInterval;
-    const filled = timerState.completedFocusSessions % interval;
-
-    // Sesi terakhir siklus baru selesai: titiknya penuh selama Long Break berjalan
-    if (filled === 0 && timerState.completedFocusSessions > 0 && timerState.mode === "longBreak") {
-        return interval;
-    }
-    return filled;
+    const count = statsState.cycleSessions;
+    return count > 0 ? (count - 1) % timerState.pomodoroInterval + 1 : 0;
 }

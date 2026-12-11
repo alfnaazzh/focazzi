@@ -11,24 +11,25 @@ function parseDateString(dateString) {
     return new Date(parts[0], parts[1] - 1, parts[2]);
 }
 
-// Data per hari untuk n hari terakhir (termasuk hari ini), urut dari yang terlama
-function getLastDays(n) {
-    const now = new Date();
+function getStatsDay(date) {
+    const entry = statsState.history[date];
+    return { date, sessions: Number(entry?.sessions) || 0, focusMinutes: dayFocusSeconds(entry) / 60 };
+}
+
+function daysFrom(start, count) {
+    const date = new Date(start);
     const days = [];
-
-    for (let i = n - 1; i >= 0; i--) {
-        const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
-        const key = getDateString(date);
-        const entry = statsState.history[key];
-
-        days.push({
-            date: key,
-            sessions: entry ? entry.sessions : 0,
-            focusMinutes: dayFocusSeconds(entry) / 60,
-        });
+    while (days.length < count && getDateString(date) <= getTodayString()) {
+        days.push(getStatsDay(getDateString(date)));
+        date.setDate(date.getDate() + 1);
     }
-
     return days;
+}
+
+function getLastDays(count) {
+    const start = parseDateString(getTodayString());
+    start.setDate(start.getDate() - count + 1);
+    return daysFrom(start, count);
 }
 
 // Total sesi, total menit, rata-rata menit per hari, dan jumlah hari aktif
@@ -66,36 +67,102 @@ function getStreak() {
 
 function getSessionsOnDate(dateString) {
     const entry = statsState.history[dateString];
-    return entry ? entry.sessions : 0;
+    return Number(entry?.sessions) || 0;
 }
 // Old records only know the daily total in minutes.
 function dayFocusSeconds(entry) {
     return entry ? entry.focusSeconds ?? (Number(entry.focusMinutes) || 0) * 60 : 0;
 }
 
-function recordFocusTime(taskId, seconds, completedSession = false) {
-    const today = getTodayString();
-    Object.assign(statsState, loadStats());
-    const entry = statsState.history[today] ??= { sessions: 0, focusMinutes: 0 };
-    entry.focusSeconds = dayFocusSeconds(entry) + seconds;
-    entry.focusMinutes = entry.focusSeconds / 60;
-    if (seconds > 0) {
-        const allocations = entry.allocations ??= [];
-        const task = todoList.find(item => item.id === taskId);
-        let bucket = allocations.find(item => item.taskId === taskId);
-        if (!bucket) {
-            bucket = { taskId, name: task?.text || "Study", seconds: 0 };
-            allocations.push(bucket);
+// Split active stretches before storage, using the clock and calendar at recording time.
+// Millisecond carry keeps the total equal to the elapsed stopwatch seconds across pauses.
+function splitFocusSpans(spans) {
+    const pieces = [];
+    let carry = 0;
+    for (const [start, stop] of spans) {
+        let at = start;
+        while (at < stop) {
+            const when = new Date(at);
+            const hour = when.getHours();
+            const within = (when.getMinutes() * 60 + when.getSeconds()) * 1000 + when.getMilliseconds();
+            const end = Math.min(stop, at + 3600000 - within);
+            const length = end - at;
+            const seconds = Math.floor((carry + length) / 1000);
+            carry = (carry + length) % 1000;
+            if (seconds) {
+                const from = hour * 3600 + within / 1000;
+                pieces.push({ date: getDateString(when), hour, from, to: from + length / 1000, seconds });
+            }
+            at = end;
         }
-        if (task) bucket.name = task.text;
-        bucket.seconds += seconds;
     }
-    if (completedSession) {
-        statsState.sessionsCompletedToday = getSessionsToday() + 1;
-        statsState.lastSessionDate = today;
-        entry.sessions += 1;
+    return pieces;
+}
+
+function recordFocusTime(taskId, spans, completedSession = false) {
+    const pieces = splitFocusSpans(spans);
+    if (!pieces.length && !completedSession) return;
+    const taskName = todoList.find(item => item.id === taskId)?.text || "Study";
+    const last = spans[spans.length - 1];
+    const finishDate = last ? getDateString(new Date(last[1])) : getTodayString();
+
+    function apply(stats) {
+        function entryFor(date) {
+            return stats.history[date] ??= { sessions: 0, focusMinutes: 0 };
+        }
+        for (const { date, hour, from, to, seconds } of pieces) {
+            const day = entryFor(date);
+            day.focusSeconds = dayFocusSeconds(day) + seconds;
+            day.focusMinutes = day.focusSeconds / 60;
+            (day.intervals ??= []).push({ hour, from, to, seconds, taskId, name: taskName });
+            const allocations = day.allocations ??= [];
+            let bucket = allocations.find(item => item.taskId === taskId);
+            if (!bucket) {
+                bucket = { taskId, seconds: 0 };
+                allocations.push(bucket);
+            }
+            bucket.name = taskName;
+            bucket.seconds += seconds;
+        }
+        if (completedSession) {
+            const day = entryFor(finishDate);
+            day.sessions = (Number(day.sessions) || 0) + 1;
+            stats.cycleSessions++;
+            if (!stats.lastSessionDate || finishDate >= stats.lastSessionDate) {
+                stats.lastSessionDate = finishDate;
+                stats.sessionsCompletedToday = day.sessions;
+            }
+        }
     }
-    saveStats(statsState);
+
+    return withStorageLock(STORAGE_KEYS.stats, () => {
+        const latest = loadStats();
+        apply(latest);
+        const saved = writeStorage(STORAGE_KEYS.stats, latest);
+        Object.assign(statsState, latest);
+        refreshFocusStats();
+        document.getElementById("focus-storage-feedback").textContent = saved
+            ? "" : "Focus time could not be saved. Check browser storage.";
+        return getCycleProgress();
+    });
+}
+
+// A full cycle stays visible through the long break and a reload. Starting
+// the next focus clears only the completed cycle, keeping daily counts intact.
+function startNextCycle() {
+    const expected = statsState.cycleSessions;
+    return withStorageLock(STORAGE_KEYS.stats, () => {
+        const latest = loadStats();
+        if (latest.cycleSessions !== expected) return;
+        latest.cycleSessions = 0;
+        if (writeStorage(STORAGE_KEYS.stats, latest)) {
+            Object.assign(statsState, latest);
+            renderSessionTracker();
+        }
+    });
+}
+
+function refreshFocusStats() {
     renderFocusToday();
     renderSessionTracker();
     if (!document.getElementById("view-stats").hidden) renderStats();
@@ -122,7 +189,7 @@ function getAllocation(days) {
     return [...buckets.values()].sort((a, b) => b.seconds - a.seconds);
 }
 
-function renderAllocation(days) {
+function renderAllocation(days, rangeLabel) {
     const buckets = getAllocation(days);
     const total = buckets.reduce((sum, item) => sum + item.seconds, 0);
     const colors = ["#484c7f", "#b27794", "#627d91", "#a38cb5", "#ab825e", "#70988b"];
@@ -150,6 +217,6 @@ function renderAllocation(days) {
     });
     ring.style.background = stops.length ? "conic-gradient(" + stops.join(", ") + ")" : "";
     document.getElementById("allocation-total").textContent = formatFocusMinutes(total / 60);
-    document.getElementById("allocation-range").textContent = statsRange === 1 ? "Today" : "Last " + statsRange + " days";
+    document.getElementById("allocation-range").textContent = rangeLabel;
     document.getElementById("allocation-empty").hidden = total > 0;
 }

@@ -43,6 +43,10 @@
                         <path d="M12 7v5l3 2"/>
                     </svg>
                     <span class="focus-today-caption"><span>Today</span> <span id="focus-today-text">0m</span></span>
+                    <span class="focus-streak" title="Current focus streak">
+                        <svg class="streak-flame" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.1 2.5c.8 4.5-1 6.4-2.6 8.2-1.3-.7-1.8-2.1-1.8-3.2-2.6 2.4-4.3 5.1-4.3 8.1a7.6 7.6 0 0 0 15.2 0c0-5.2-3.6-8.3-6.5-13.1Z"/><path d="M12 13c.3 1.7 2.5 2.8 2.5 4.7a2.6 2.6 0 0 1-5.2 0c0-1.6 1.3-2.7 2.7-4.7Z"/></svg>
+                        <span id="focus-streak-count">0</span><span class="sr-only"> day streak</span>
+                    </span>
                 </div>
 
                 <!-- Settings Button -->
@@ -326,6 +330,7 @@
             <div class="session-tracker" id="session-tracker">
                 <div class="session-dots" id="session-dots" aria-hidden="true"></div>
                 <p class="session-count" id="session-count">0 focus sessions today</p>
+                <p class="form-feedback" id="focus-storage-feedback" role="status"></p>
             </div>
 
             <!-- SECTION: Tasks -->
@@ -403,14 +408,42 @@
                     <button type="button" data-range="30">30 Days</button>
                 </div>
 
+                <div class="stats-chart-tools" id="stats-chart-tools" hidden>
+                    <div class="stats-chart-caption" id="stats-chart-caption">Focus time per day</div>
+                    <label id="stats-day-picker" hidden>
+                        <span class="sr-only">Choose day</span>
+                        <select id="stats-day" aria-controls="hourly-section allocation-ring allocation-legend"></select>
+                    </label>
+                    <button type="button" class="stats-month-toggle" id="stats-month-toggle" aria-controls="stats-picker" aria-expanded="false" hidden>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M7.5 3v4m9-4v4M4 10.5h16"/></svg>
+                        <span id="stats-month-label">Choose month</span>
+                    </button>
+                </div>
+                <div class="history-month" id="stats-picker" hidden>
+                    <label><span class="sr-only">Focus history month</span><input id="stats-month" type="month"></label>
+                    <button type="button" class="tracker-secondary" id="stats-rolling" hidden>Last 30 days</button>
+                </div>
+
                 <!-- Empty state -->
                 <p class="stats-empty" id="stats-empty" hidden>No focus time recorded in this period yet.</p>
 
                 <!-- Chart -->
                 <div id="stats-chart-section" hidden>
-                    <div class="stats-chart-caption" id="stats-chart-caption">Focus time per day</div>
                     <div class="stats-chart" id="stats-chart"></div>
                 </div>
+
+                <div class="day-drilldown" id="day-drilldown" hidden>
+                    <strong id="hourly-date"></strong>
+                    <button type="button" class="tracker-secondary" id="stats-overview" hidden>Back to overview</button>
+                </div>
+                <section class="hourly-section" id="hourly-section" aria-labelledby="hourly-title">
+                    <h3 id="hourly-title">Focus by hour</h3>
+                    <div class="chart-scroll" tabindex="0" aria-label="Hourly focus chart">
+                        <div class="stats-chart hourly-chart" id="hourly-chart" role="group" aria-label="Select an hour"></div>
+                    </div>
+                    <p class="card-caption" id="hourly-summary"></p>
+                    <div class="hourly-detail" id="hourly-detail" aria-live="polite"></div>
+                </section>
 
                 <!-- Summary -->
                 <div class="setting-row">
@@ -446,43 +479,55 @@
         </main>
 
         <main id="view-prayer" class="view tracker-layout" hidden>
-            <section class="page-card">
-                <h2 class="page-title">Prayer Tracker</h2>
+            <div class="tracker-stack">
+                <section class="page-card">
+                    <h2 class="page-title">Prayer Tracker</h2>
 
-                <!-- Date -->
-                <div class="prayer-date">
-                    <button type="button" id="prayer-prev" aria-label="Previous day">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
-                    </button>
-                    <div class="prayer-date-text">
-                        <div id="prayer-date-title">Today</div>
-                        <div id="prayer-date-sub"></div>
+                    <!-- Date -->
+                    <div class="prayer-date">
+                        <button type="button" id="prayer-prev" aria-label="Previous day">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+                        </button>
+                        <div class="prayer-date-text">
+                            <div id="prayer-date-title">Today</div>
+                            <div id="prayer-date-sub"></div>
+                        </div>
+                        <button type="button" id="prayer-next" aria-label="Next day">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+                        </button>
                     </div>
-                    <button type="button" id="prayer-next" aria-label="Next day">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
-                    </button>
-                </div>
 
-                <!-- Progress -->
-                <div class="prayer-progress-text" id="prayer-progress-text">0 / 5 prayers</div>
-                <div class="prayer-progress-track">
-                    <div class="prayer-progress-fill" id="prayer-progress-fill"></div>
-                </div>
+                    <!-- Progress -->
+                    <div class="prayer-progress-text" id="prayer-progress-text">0 / 5 prayers</div>
+                    <div class="prayer-progress-track">
+                        <div class="prayer-progress-fill" id="prayer-progress-fill"></div>
+                    </div>
 
-                <!-- Prayers -->
-                <div class="prayer-list" id="prayer-list"></div>
+                    <!-- Prayers -->
+                    <div class="prayer-list" id="prayer-list"></div>
 
-                <hr>
+                    <hr>
 
-                <!-- Last 7 days -->
-                <div class="stats-chart-caption">Last 7 days</div>
-                <div class="prayer-week" id="prayer-week"></div>
+                    <!-- Last 7 days -->
+                    <div class="stats-chart-caption">Last 7 days</div>
+                    <div class="prayer-week" id="prayer-week"></div>
 
-                <div class="setting-row">
-                    <label>This week</label>
-                    <span class="stats-value" id="prayer-week-total">0 / 35</span>
-                </div>
-            </section>
+                    <div class="setting-row">
+                        <label>This week</label>
+                        <span class="stats-value" id="prayer-week-total">0 / 35</span>
+                    </div>
+                </section>
+                <section class="page-card" aria-labelledby="reading-history-title">
+                    <h2 class="page-title" id="reading-history-title">Qur’an Reading History</h2>
+                    <div class="history-month" id="quran-picker">
+                        <button type="button" data-step="-1" aria-label="Previous month, Qur’an reading history">‹</button>
+                        <label><span class="sr-only">Qur’an reading history month</span><input id="quran-month" type="month"></label>
+                        <button type="button" data-step="1" aria-label="Next month, Qur’an reading history">›</button>
+                    </div>
+                    <p class="card-caption" id="quran-history-empty">No readings saved this month.</p>
+                    <ol class="notes-history" id="quran-history"></ol>
+                </section>
+            </div>
             <div class="tracker-stack">
                 <section class="page-card" aria-labelledby="reminder-title">
                     <h2 class="page-title" id="reminder-title">Daily Reminder</h2>
@@ -521,7 +566,7 @@
                         </div>
                         <div class="tracker-actions">
                             <button class="tracker-primary" type="submit">Save bookmark</button>
-                            <button class="tracker-secondary" id="quran-clear" type="button" hidden>Clear</button>
+                            <button class="tracker-secondary" id="quran-clear" type="button" hidden>Remove last bookmark</button>
                         </div>
                         <p class="form-feedback" id="quran-feedback" role="status"></p>
                     </form>
@@ -529,16 +574,6 @@
             </div>
         </main>
         <main id="view-cycle" class="view tracker-layout" hidden>
-            <section class="page-card" aria-labelledby="cycle-title">
-                <h2 class="page-title" id="cycle-title">Cycle Tracker</h2>
-                <div class="prayer-date">
-                    <button type="button" id="cycle-prev" aria-label="Previous month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
-                    <strong id="cycle-month"></strong>
-                    <button type="button" id="cycle-next" aria-label="Next month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
-                </div>
-                <div id="cycle-calendar" class="cycle-calendar" role="group" aria-labelledby="cycle-month"></div>
-                <div class="calendar-key"><span><i class="period-key"></i>Period</span><span><i class="journal-key"></i>Mood or note</span></div>
-            </section>
             <div class="tracker-stack">
                 <section class="page-card" aria-labelledby="period-title">
                     <h2 class="page-title" id="period-title">Period Log</h2>
@@ -548,12 +583,39 @@
                         Period day
                     </label>
                 </section>
+                <section class="page-card" aria-labelledby="cycle-title">
+                    <h2 class="page-title" id="cycle-title">Cycle Tracker</h2>
+                    <div class="prayer-date">
+                        <button type="button" id="cycle-prev" aria-label="Previous month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+                        <strong id="cycle-month"></strong>
+                        <button type="button" id="cycle-next" aria-label="Next month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+                    </div>
+                    <div id="cycle-calendar" class="cycle-calendar" role="group" aria-labelledby="cycle-month"></div>
+                    <div class="calendar-key"><span><i class="period-key"></i>Period</span><span><i class="journal-key"></i>Mood or note</span></div>
+                </section>
+            </div>
+            <div class="tracker-stack">
                 <section class="page-card" aria-labelledby="mood-title">
                     <h2 class="page-title" id="mood-title">Daily Mood</h2>
                     <p class="card-caption" id="journal-date"></p>
                     <div class="mood-options" id="mood-options" role="group" aria-labelledby="mood-title"></div>
-                    <label class="note-label">Note<textarea id="cycle-note" rows="3" placeholder="What’s on your mind?"></textarea></label>
+                    <form class="tracker-form" id="note-form">
+                        <label class="note-label">Note<textarea id="cycle-note" rows="3" placeholder="What’s on your mind?"></textarea></label>
+                        <div class="tracker-actions">
+                            <button class="tracker-primary" id="save-note" type="submit" disabled>Save</button>
+                        </div>
+                    </form>
                     <p class="form-feedback" id="journal-feedback" role="status"></p>
+                </section>
+                <section class="page-card" aria-labelledby="notes-history-title">
+                    <h2 class="page-title" id="notes-history-title">Notes History</h2>
+                    <div class="history-month" id="notes-picker">
+                        <button type="button" data-step="-1" aria-label="Previous month, Notes history">‹</button>
+                        <label><span class="sr-only">Notes history month</span><input id="notes-month" type="month"></label>
+                        <button type="button" data-step="1" aria-label="Next month, Notes history">›</button>
+                    </div>
+                    <p class="card-caption" id="notes-empty">No saved notes this month.</p>
+                    <ol id="notes-history" class="notes-history"></ol>
                 </section>
             </div>
         </main>
@@ -561,6 +623,7 @@
         <script src="js/timer.js"></script>
         <script src="js/todo.js"></script>
         <script src="js/stats.js"></script>
+        <script src="js/history-month.js"></script>
         <script src="js/prayer.js"></script>
         <script src="js/quran-data.js"></script>
         <script src="js/reading-grid.js"></script>

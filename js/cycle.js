@@ -4,6 +4,10 @@ const cycleCalendar = document.getElementById("cycle-calendar");
 const periodCheckbox = document.getElementById("period-today");
 const journalFeedback = document.getElementById("journal-feedback");
 const noteField = document.getElementById("cycle-note");
+const saveNoteButton = document.getElementById("save-note");
+const noteDrafts = new Map();
+const pendingNotes = new Set();
+const journalTimeFormat = new Intl.DateTimeFormat("id-ID", { hour: "2-digit", minute: "2-digit" });
 const moodOptions = document.getElementById("mood-options");
 const moods = [["Happy", "😊"], ["Upset", "😔"], ["Angry", "😠"], ["Calm", "😌"]];
 
@@ -43,22 +47,27 @@ function longDate(date) {
 function openCycle(date = getTodayString()) {
     cycleDate = date;
     periodDays = loadPeriodDays();
-    renderCycleCalendar();
     document.getElementById("period-date").textContent = longDate(date);
     periodCheckbox.checked = periodOn(date);
-    const entry = readStorage(STORAGE_KEYS.journal, {})[date];
-    document.getElementById("journal-date").textContent = longDate(date);
-    noteField.value = entry?.note || "";
-    renderMoods(entry?.mood);
+    document.getElementById("journal-date").textContent = historyDateFormat.format(parseDateString(date));
+    noteField.value = noteDrafts.get(date) || "";
+    updateSaveButton();
+    refreshJournal();
     journalFeedback.textContent = "";
 }
 
-function renderCycleCalendar() {
+function refreshJournal() {
+    const entries = readStorage(STORAGE_KEYS.journal, {});
+    renderMoods(entries[cycleDate]?.mood);
+    renderCycleCalendar(entries);
+    renderNoteHistory(entries);
+}
+
+function renderCycleCalendar(entries = readStorage(STORAGE_KEYS.journal, {})) {
     const date = parseDateString(cycleDate);
     const year = date.getFullYear();
     const month = date.getMonth();
     const today = getTodayString();
-    const entries = readStorage(STORAGE_KEYS.journal, {});
     document.getElementById("cycle-month").textContent = date.toLocaleDateString("en-US", { month: "long", year: "numeric" });
     document.getElementById("cycle-next").disabled = cycleDate.slice(0, 7) >= today.slice(0, 7);
     const cells = document.createDocumentFragment();
@@ -118,20 +127,72 @@ function renderMoods(selected) {
     }
 }
 
-function updateJournal(edit) {
-    const entries = readStorage(STORAGE_KEYS.journal, {});
-    const entry = entries[cycleDate] || {};
-    edit(entry);
-    if (entry.mood || entry.note) entries[cycleDate] = entry;
-    else delete entries[cycleDate];
-    writeStorage(STORAGE_KEYS.journal, entries);
-    const day = cycleCalendar.querySelector('[aria-pressed="true"]');
-    if (day) {
-        day.classList.toggle("has-journal", Boolean(entries[cycleDate]));
-        day.setAttribute("aria-label", longDate(cycleDate) + (periodOn(cycleDate) ? ", period" : "") + (entries[cycleDate] ? ", journal entry" : ""));
+const notesHistoryMonth = bindHistoryMonth("notes", () => {
+    renderNoteHistory(readStorage(STORAGE_KEYS.journal, {}));
+});
+
+function renderNoteHistory(entries) {
+    const month = notesHistoryMonth();
+    const notes = [];
+    for (const [date, entry] of Object.entries(entries)) {
+        if (!date.startsWith(month + "-")) continue;
+        // Older notes only have the selected journal date.
+        if (entry.note?.trim()) {
+            notes.push({ date, text: entry.note, mood: entry.mood, stamp: parseDateString(date) });
+        }
+        for (const note of entry.notes || []) {
+            notes.push({ ...note, date, stamp: new Date(note.createdAt) });
+        }
     }
-    journalFeedback.textContent = "Saved.";
-    return entry;
+    notes.reverse().sort((a, b) => b.stamp - a.stamp);
+    const items = document.createDocumentFragment();
+    for (const note of notes) {
+        const item = document.createElement("li");
+        const time = document.createElement("time");
+        time.dateTime = note.createdAt || note.date;
+        const day = historyDateFormat.format(note.stamp);
+        time.textContent = note.createdAt
+            ? day + " · " + journalTimeFormat.format(note.stamp)
+            : "Journal date · " + day;
+        item.append(time);
+
+        const details = [];
+        if (note.createdAt && getDateString(note.stamp) !== note.date) {
+            details.push("Journal date · " + historyDateFormat.format(parseDateString(note.date)));
+        }
+        if (note.mood) details.push(note.mood);
+        if (details.length) {
+            const caption = document.createElement("p");
+            caption.className = "card-caption";
+            caption.textContent = details.join(" · ");
+            item.append(caption);
+        }
+        const body = document.createElement("p");
+        body.className = "note-body";
+        body.textContent = note.text;
+        item.append(body);
+        items.append(item);
+    }
+    document.getElementById("notes-history").replaceChildren(items);
+    document.getElementById("notes-empty").hidden = notes.length > 0;
+}
+
+async function updateJournal(date, edit, showNoteMonth = false) {
+    function commit() {
+        const entries = readStorage(STORAGE_KEYS.journal, {});
+        const entry = entries[date] || {};
+        edit(entry);
+        if (entry.mood || entry.note || entry.notes?.length) entries[date] = entry;
+        else delete entries[date];
+        return writeStorage(STORAGE_KEYS.journal, entries);
+    }
+
+    const saved = await withStorageLock(STORAGE_KEYS.journal, commit);
+    if (saved) {
+        if (showNoteMonth && cycleDate === date) notesHistoryMonth(date.slice(0, 7));
+        refreshJournal();
+    } else if (cycleDate === date) journalFeedback.textContent = "Couldn’t save. Check browser storage and try again.";
+    return saved;
 }
 
 for (const [name, emoji] of moods) {
@@ -143,10 +204,47 @@ for (const [name, emoji] of moods) {
     face.textContent = emoji;
     face.setAttribute("aria-hidden", "true");
     button.append(face, name);
-    button.addEventListener("click", () => {
-        const entry = updateJournal(day => { day.mood = day.mood === name ? "" : name; });
-        renderMoods(entry.mood);
+    button.addEventListener("click", async () => {
+        const date = cycleDate;
+        const saved = await updateJournal(date, day => { day.mood = day.mood === name ? "" : name; });
+        if (saved && cycleDate === date) journalFeedback.textContent = "Mood saved.";
     });
     moodOptions.append(button);
 }
-noteField.addEventListener("input", () => { updateJournal(day => { day.note = noteField.value; }); });
+
+function updateSaveButton() {
+    saveNoteButton.disabled = !noteField.value.trim() || pendingNotes.has(cycleDate);
+}
+
+noteField.addEventListener("input", () => {
+    if (noteField.value) noteDrafts.set(cycleDate, noteField.value);
+    else noteDrafts.delete(cycleDate);
+    journalFeedback.textContent = "";
+    updateSaveButton();
+});
+
+document.getElementById("note-form").addEventListener("submit", async event => {
+    event.preventDefault();
+    const date = cycleDate;
+    const draft = noteField.value;
+    const text = draft.trim();
+    if (!text || pendingNotes.has(date)) return;
+    pendingNotes.add(date);
+    updateSaveButton();
+    try {
+        const saved = await updateJournal(date, entry => {
+            entry.notes ??= [];
+            entry.notes.push({ text, mood: entry.mood || "", createdAt: new Date().toISOString() });
+        }, true);
+        if (saved && noteDrafts.get(date) === draft) {
+            noteDrafts.delete(date);
+            if (cycleDate === date) {
+                noteField.value = "";
+                journalFeedback.textContent = "Note saved.";
+            }
+        }
+    } finally {
+        pendingNotes.delete(date);
+        updateSaveButton();
+    }
+});
