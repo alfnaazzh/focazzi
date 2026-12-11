@@ -125,7 +125,7 @@ function setMonthPickerOpen(open) {
 
 statsMonthToggle.addEventListener("click", () => {
     setMonthPickerOpen(statsMonthPanel.hidden);
-    if (!statsMonthPanel.hidden) statsMonthInput.focus();
+    if (!statsMonthPanel.hidden) dateFieldTriggers.get(statsMonthInput).focus();
 });
 
 function selectStatsMonth(month) {
@@ -141,6 +141,7 @@ statsMonthInput.addEventListener("change", () => {
         selectStatsMonth(month);
     } else {
         statsMonthInput.value = selectedStatsMonth;
+        syncDateField(statsMonthInput);
     }
 });
 document.getElementById("stats-rolling").addEventListener("click", () => selectStatsMonth(""));
@@ -182,6 +183,7 @@ function renderStats() {
     if (statsRange === 30) {
         statsMonthInput.max = getTodayString().slice(0, 7);
         statsMonthInput.value = selectedStatsMonth;
+        syncDateField(statsMonthInput);
         document.getElementById("stats-month-label").textContent = selectedStatsMonth
             ? parseDateString(selectedStatsMonth + "-01").toLocaleDateString("en-US", { month: "long", year: "numeric" })
             : "Choose month";
@@ -768,6 +770,7 @@ function renderFilters() {
 }
 
 function showModalElements() {
+  syncDateField(document.getElementById("task-deadline"));
   document.getElementById("add-task-modal").hidden = false;
   document.getElementById("add-task-backdrop").hidden = false;
 }

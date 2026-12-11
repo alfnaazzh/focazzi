@@ -7,7 +7,7 @@ const noteField = document.getElementById("cycle-note");
 const saveNoteButton = document.getElementById("save-note");
 const noteDrafts = new Map();
 const pendingNotes = new Set();
-const journalTimeFormat = new Intl.DateTimeFormat("id-ID", { hour: "2-digit", minute: "2-digit" });
+const journalTimeFormat = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit" });
 const moodOptions = document.getElementById("mood-options");
 const moods = [["Happy", "😊"], ["Upset", "😔"], ["Angry", "😠"], ["Calm", "😌"]];
 
@@ -140,7 +140,7 @@ function renderNoteHistory(entries) {
         if (entry.note?.trim()) {
             notes.push({ date, text: entry.note, mood: entry.mood, stamp: parseDateString(date) });
         }
-        for (const note of entry.notes || []) {
+        for (const note of identifiedEntries(entry.notes || [])) {
             notes.push({ ...note, date, stamp: new Date(note.createdAt) });
         }
     }
@@ -148,26 +148,40 @@ function renderNoteHistory(entries) {
     const items = document.createDocumentFragment();
     for (const note of notes) {
         const item = document.createElement("li");
+        item.className = "history-entry";
+        const content = document.createElement("div");
         if (note.createdAt) {
             const time = document.createElement("time");
             time.dateTime = note.createdAt;
             time.textContent = historyDateFormat.format(note.stamp) + " · " + journalTimeFormat.format(note.stamp);
-            item.append(time);
+            content.append(time);
         }
         if (note.mood) {
             const caption = document.createElement("p");
             caption.className = "card-caption";
             caption.textContent = note.mood;
-            item.append(caption);
+            content.append(caption);
         }
         const body = document.createElement("p");
         body.className = "note-body";
         body.textContent = note.text;
-        item.append(body);
+        content.append(body);
+        item.append(content, historyActions("Options for note: " + note.text.slice(0, 70), () => deleteNote(note)));
         items.append(item);
     }
     document.getElementById("notes-history").replaceChildren(items);
     document.getElementById("notes-empty").hidden = notes.length > 0;
+}
+
+function deleteNote(note) {
+    return updateJournal(note.date, entry => {
+        if (note.id) {
+            entry.notes = identifiedEntries(entry.notes || []).filter(item => item.id !== note.id);
+            if (!entry.notes.length) delete entry.notes;
+        } else if (entry.note === note.text) {
+            delete entry.note;
+        }
+    });
 }
 
 async function updateJournal(date, edit, showNoteMonth = false) {
@@ -227,7 +241,7 @@ document.getElementById("note-form").addEventListener("submit", async event => {
     try {
         const saved = await updateJournal(date, entry => {
             entry.notes ??= [];
-            entry.notes.push({ text, mood: entry.mood || "", createdAt: new Date().toISOString() });
+            entry.notes.push({ id: newHistoryId(), text, mood: entry.mood || "", createdAt: new Date().toISOString() });
         }, true);
         if (saved && noteDrafts.get(date) === draft) {
             noteDrafts.delete(date);

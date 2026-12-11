@@ -4,6 +4,7 @@ const worshipOptions = document.getElementById("worship-options");
 const surahField = document.getElementById("quran-surah");
 const ayahField = document.getElementById("quran-ayah");
 let worshipDate = "";
+let bookmarkEdited = false;
 
 function updateWorshipDay(date, update) {
     return withStorageLock(STORAGE_KEYS.worship, () => {
@@ -50,33 +51,38 @@ function updateAyahLimit() {
     ayahField.placeholder = "1–" + ayahField.max;
 }
 
+ayahField.addEventListener("input", () => { bookmarkEdited = true; });
 surahField.addEventListener("change", () => {
+    bookmarkEdited = true;
     updateAyahLimit();
     ayahField.value = "";
     document.getElementById("quran-feedback").textContent = "";
 });
 
-function renderBookmark(days, date) {
+function renderBookmark(days, date, keepDraft = false) {
     const bookmarkDate = Object.keys(days).filter(key => key <= date && days[key]?.bookmark).sort().pop();
     const bookmark = days[bookmarkDate]?.bookmark;
     document.getElementById("reading-date").textContent = longDate(date);
     const summary = document.getElementById("quran-bookmark");
     if (bookmark) {
         const name = SURAHS[bookmark.surah - 1].name;
-        const when = parseDateString(bookmarkDate).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+        const when = parseDateString(bookmarkDate).toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric" });
         summary.textContent = "Last bookmark · " + name + ", ayah " + bookmark.ayah + " · " + when;
     } else {
         summary.textContent = "Record the last ayah you read.";
     }
-    surahField.value = bookmark?.surah || 1;
-    updateAyahLimit();
-    ayahField.value = bookmarkDate === date ? bookmark.ayah : "";
+    if (!keepDraft || !bookmarkEdited) {
+        surahField.value = bookmark?.surah || 1;
+        updateAyahLimit();
+        ayahField.value = bookmarkDate === date ? bookmark.ayah : "";
+        bookmarkEdited = false;
+    }
     document.getElementById("quran-clear").hidden = bookmarkDate !== date;
 }
 
 function readingsForDay(day) {
-    if (Array.isArray(day?.readings)) return day.readings;
-    return day?.bookmark ? [day.bookmark] : [];
+    const readings = Array.isArray(day?.readings) ? day.readings : (day?.bookmark ? [day.bookmark] : []);
+    return identifiedEntries(readings);
 }
 
 const quranHistoryMonth = bindHistoryMonth("quran", () => {
@@ -99,7 +105,10 @@ function renderQuranHistory(days) {
             const line = document.createElement("p");
             line.className = "note-body";
             line.textContent = SURAHS[reading.surah - 1].name + " · ayah " + reading.ayah;
-            row.append(line);
+            const entry = document.createElement("div");
+            entry.className = "history-entry";
+            entry.append(line, historyActions("Options for " + line.textContent, () => deleteReading(date, reading.id)));
+            row.append(entry);
         }
         items.append(row);
     }
@@ -107,21 +116,37 @@ function renderQuranHistory(days) {
     document.getElementById("quran-history-empty").hidden = list.children.length > 0;
 }
 
+function updateReadings(date, update) {
+    return updateWorshipDay(date, day => {
+        const readings = readingsForDay(day);
+        update(readings);
+        if (readings.length) {
+            day.readings = readings;
+            day.bookmark = readings[readings.length - 1];
+        } else {
+            delete day.readings;
+            delete day.bookmark;
+        }
+    });
+}
+
+async function deleteReading(date, id) {
+    const days = await updateReadings(date, readings => {
+        const index = readings.findIndex(reading => reading.id === id);
+        if (index !== -1) readings.splice(index, 1);
+    });
+    if (!days) return false;
+    renderQuranHistory(days);
+    renderReadingGrid(days);
+    renderBookmark(days, prayerViewDate, true);
+    return true;
+}
+
 async function changeReading(update, message, button) {
     const date = prayerViewDate;
     button.disabled = true;
     try {
-        const days = await updateWorshipDay(date, day => {
-            const readings = readingsForDay(day);
-            update(readings);
-            if (readings.length) {
-                day.readings = readings;
-                day.bookmark = readings[readings.length - 1];
-            } else {
-                delete day.readings;
-                delete day.bookmark;
-            }
-        });
+        const days = await updateReadings(date, update);
         if (!days) {
             document.getElementById("quran-feedback").textContent = "Couldn’t save. Check browser storage and try again.";
             return;
@@ -142,7 +167,7 @@ document.getElementById("quran-form").addEventListener("submit", event => {
     event.preventDefault();
     const button = event.currentTarget.querySelector('button[type="submit"]');
     if (button.disabled) return;
-    const bookmark = { surah: Number(surahField.value), ayah: Number(ayahField.value) };
+    const bookmark = { id: newHistoryId(), surah: Number(surahField.value), ayah: Number(ayahField.value) };
     changeReading(readings => readings.push(bookmark), "Bookmark saved.", button);
 });
 

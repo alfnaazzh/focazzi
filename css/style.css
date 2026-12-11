@@ -587,7 +587,7 @@ hr {
   margin-bottom: 6px;
 }
 
-#task-deadline {
+#task-deadline-trigger {
   width: 100%;
   height: 40px;
   padding: 10px 12px;
@@ -922,7 +922,7 @@ hr {
   min-width: 0;
 }
 
-#task-deadline {
+#task-deadline-trigger {
   min-width: 0;
 }
 
@@ -1589,6 +1589,22 @@ hr {
 #save-note:disabled { opacity: .5; cursor: default; }
 .notes-history { list-style: none; display: grid; gap: 12px; }
 .notes-history li { min-width: 0; }
+.history-entry { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 8px; }
+.entry-actions { position: relative; justify-self: end; }
+.entry-actions summary {
+  list-style: none; display: grid; place-items: center; cursor: pointer;
+  width: 36px; height: 36px; border-radius: 9px; color: var(--color-primary);
+  font-size: 23px; line-height: 1;
+}
+.entry-actions summary::-webkit-details-marker { display: none; }
+.entry-actions[open] summary, .entry-actions summary:hover { background: var(--color-button-bg); }
+.entry-actions[open] { z-index: 2; }
+.entry-delete {
+  position: absolute; z-index: 1; right: 0; top: 100%; min-width: 90px; min-height: 36px;
+  border: 1px solid var(--color-accent); border-radius: 9px; padding: 6px 12px;
+  color: #893b4b; background: var(--color-bg); font-size: 13px; font-weight: 600;
+}
+.entry-delete:hover, .entry-delete:focus-visible { background: var(--color-button-bg); }
 .notes-history li + li { padding-top: 12px; border-top: 1px solid var(--color-accent); }
 .notes-history time { display: block; font-size: 13px; font-weight: 600; }
 .note-body { margin-top: 4px; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; }
@@ -1703,6 +1719,30 @@ hr {
 .history-month button { min-width: 36px; font-size: 20px; line-height: 1; }
 .history-month input { max-width: 100%; font-size: 13px; }
 .history-month label { min-width: 0; }
+.english-date-field { position: relative; max-width: 100%; min-width: 0; }
+.english-date-field .date-field-trigger { font-size: 13px; text-align: left; }
+.date-field-trigger::after { content: "▾"; margin-left: 8px; }
+.date-field-panel {
+  position: absolute; z-index: 5; top: calc(100% + 3px); width: 228px; max-width: calc(100vw - 24px);
+  padding: 10px; border: 1px solid var(--color-accent); border-radius: 10px;
+  background: var(--color-bg); box-shadow: 0 3px 12px rgba(72,76,127,.16);
+}
+.date-field-panel.above { top: auto; bottom: calc(100% + 3px); }
+.date-field-header { display: flex; justify-content: center; gap: 6px; margin-bottom: 6px; }
+.date-field-header input, .date-field-header select {
+  font: inherit; font-size: 13px; color: var(--color-primary); min-height: 30px;
+  border: 1px solid var(--color-accent); background: var(--color-bg); border-radius: 6px; padding: 3px;
+}
+.date-field-header input { width: 75px; }
+.date-month-grid, .date-day-grid { display: grid; gap: 2px; }
+.date-month-grid { grid-template-columns: repeat(3, 1fr); }
+.date-day-grid { grid-template-columns: repeat(7, 1fr); }
+.date-day-grid span { text-align: center; font-size: 11px; }
+.english-date-field .date-field-panel button {
+  border: 0; border-radius: 6px; padding: 3px; min-width: 0; min-height: 29px;
+  font-size: 13px; background: transparent; color: var(--color-primary);
+}
+.date-field-panel button:hover, .english-date-field .date-field-panel [aria-pressed="true"] { background: var(--color-button-bg); }
 .history-month button:disabled { opacity: .4; }
 .streak-flame { flex: none; }
 .hourly-section { margin: 18px 0; }

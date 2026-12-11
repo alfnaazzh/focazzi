@@ -1,4 +1,4 @@
-const historyDateFormat = new Intl.DateTimeFormat("id-ID", {
+const historyDateFormat = new Intl.DateTimeFormat("en-US", {
     weekday: "long", day: "numeric", month: "long", year: "numeric"
 });
 
@@ -14,6 +14,7 @@ function bindHistoryMonth(id, onChange) {
         chosen = month && month < current ? month : "";
         input.max = current;
         input.value = chosen || current;
+        syncDateField(input);
         next.disabled = input.value >= current;
         return input.value;
     }
