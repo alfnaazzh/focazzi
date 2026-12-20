@@ -283,6 +283,11 @@ function getSessionsToday() {
 }
 
 function getCycleProgress() {
-    const count = statsState.cycleSessions;
-    return count > 0 ? (count - 1) % timerState.pomodoroInterval + 1 : 0;
+    const today = getSessionsToday();
+    const total = timerState.pomodoroInterval;
+    const filled = today % total;
+
+    // Siklus penuh tetap terlihat selama istirahat, sampai startNextCycle() dipanggil.
+    if (today > 0 && filled === 0 && statsState.cycleSessions > 0) return total;
+    return filled;
 }
