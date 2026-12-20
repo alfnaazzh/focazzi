@@ -4,7 +4,7 @@ A Pomodoro timer and to-do list in one page, so you can focus on a task and see 
 
 Built with plain HTML, CSS and JavaScript (no framework, no build step). All data stays in your browser.
 
-Open `index.html` or focazzi.netlify.app in a browser
+Open `index.html` or [focazzi.netlify.app](https://focazzi.netlify.app/) in a browser
 
 ## Features
 
